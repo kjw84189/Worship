@@ -60,6 +60,10 @@ a.tab{display:flex;align-items:center;justify-content:center;gap:5px;text-decora
 .kind{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;margin-left:6px;vertical-align:2px;background:#E7EEEC;color:var(--ink2)}
 .kind.작곡{background:#F3EAD3;color:#6B5212}
 .kind.번안곡{background:#E3EEF7;color:#1F4E79}
+.kind.찬양팀{background:#EDE7DF;color:#5B4B3A}
+.tver{border-left:5px solid #5B4B3A}.tver.dwave{border-left-color:#1B2A45}
+.tbadge{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:6px;background:#5B4B3A;color:#fff;vertical-align:2px}.tbadge.dwave{background:#1B2A45}
+.sync{background:#F3EFE8;border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:15px;line-height:1.6}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;font-weight:700;background:var(--ink);color:#fff;text-decoration:none}
 .btn.line{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 .btn.red{background:var(--rec)}
@@ -350,6 +354,7 @@ async function render(){
     return await songsTab();
   } catch(e){ if (!PW) return lockScreen(e.message); $app.innerHTML = tabs() + '<p class="err">' + esc(e.message) + '</p><button class="btn line" id="rt">다시 시도</button>'; bindTabs(); document.getElementById('rt').onclick = render; }
 }
+const own = s => s.versions.filter(v => !v.team), tvers = s => s.versions.filter(v => v.team).sort((a, b) => b.date.localeCompare(a.date));
 async function loadSongs(force){ if (!SONGS || force) SONGS = await api('listSongs'); songOpts = SONGS.map(s => ({ id: s.id, title: s.title })); return SONGS; }
 async function loadRecs(force){ if (!RECS || force) RECS = await api('listRecs'); return RECS; }
 
@@ -361,9 +366,9 @@ async function songsTab(){
   const list = SONGS.filter(s => (!q || s.title.replace(/\s/g, '').includes(q)) && (!kind || s.kind === kind));
   $app.innerHTML = tabs() + '<p><button class="btn wide" id="newSong">＋ 새 곡 만들기</button></p><p style="margin-top:-4px"><button class="btn line wide" id="txtIn">📄 TXT 가사 올리기 (여러 곡 한꺼번에)</button></p><input type="file" id="txtF" accept=".txt,text/plain" multiple hidden>' +
     '<input class="search" id="q" type="search" placeholder="곡 제목으로 찾기" value="' + esc(view.q || '') + '">' +
-    '<div class="trow" style="margin:-4px 0 12px">' + [['', '전체'], ['작곡', '작곡'], ['편곡', '편곡'], ['번안곡', '번안곡']].map(([k, n]) => '<button class="tb' + (kind === k ? ' on' : '') + '" data-kind="' + k + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="trow" style="margin:-4px 0 12px">' + [['', '전체'], ['작곡', '작곡'], ['편곡', '편곡'], ['번안곡', '번안곡'], ['찬양팀', '찬양팀']].map(([k, n]) => '<button class="tb' + (kind === k ? ' on' : '') + '" data-kind="' + k + '">' + n + '</button>').join('') + '</div>' +
     (list.length ? '<div class="list">' + list.map(s => '<button class="item" data-song="' + s.id + '"><b>' + esc(s.title || '(제목 없음)') + '</b>' + (s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + '</span>' : '') +
-      '<div class="m">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', '버전 ' + s.versions.length + '개', s.recCount ? '녹음 ' + s.recCount + '개' : '', '고친 날 ' + (s.updated || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div></button>').join('') + '</div>'
+      '<div class="m">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', own(s).length ? '버전 ' + own(s).length + '개' : '', s.team ? '🎵 팀 ' + s.team + '번' : '', s.recCount ? '녹음 ' + s.recCount + '개' : '', '고친 날 ' + (s.updated || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div></button>').join('') + '</div>'
       : '<div class="empty">' + (SONGS.length ? '찾는 곡이 없어요.' : '아직 곡이 없어요. "새 곡 만들기"로 시작해 보세요.') + '</div>');
   bindTabs();
   document.getElementById('newSong').onclick = () => editSong(null);
@@ -397,10 +402,11 @@ function editSong(s){
   const dr = d0 && d0.v && !same(d0.v) ? d0 : null, when = t => { const d = new Date(t), h = d.getHours(); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
   modal('<h3>' + (s.id ? '곡 정보 고치기' : '새 곡') + '</h3>' +
     (dr ? '<div class="card" id="drb" style="background:#FFF8E6;border-color:#E8C77A;padding:10px 12px;margin:0 0 6px"><b>💾 자동 저장된 내용을 이어서 보여 드려요</b><div class="small">' + esc(when(dr.t)) + ' 저장' + (s.id ? '' : ' · 악보·음원 파일은 다시 골라 주세요') + '</div><button class="tb" id="drx" style="margin-top:6px">' + (s.id ? '원래 내용으로 되돌리기' : '지우고 처음부터 쓰기') + '</button></div>' : '<p class="small" style="margin:-4px 0 4px">💾 쓰는 내용은 자동 저장돼요. 실수로 닫아도 다시 열면 이어서 쓸 수 있어요.</p>') +
+    (s.linked ? '<div class="sync">🔄 <b>찬양팀과 연결된 곡</b>이에요. 키·송폼·가사를 고치면 <b>다가오는 팀 콘티</b>(예전과 같던 칸)와 가사 보관함에도 반영돼요. 지난 콘티는 그대로예요.</div>' : '') +
     '<label class="f" for="t">제목</label><input class="in" id="t" value="' + esc(s.title) + '">' +
     (s.id ? '' : '<div class="card" style="margin-top:12px;padding:12px 14px;background:#FBF8F1"><label class="f" for="nsf" style="margin-top:0">🎼 악보 (PDF 또는 사진 여러 장)</label><input class="in" id="nsf" type="file" accept="application/pdf,image/*" multiple style="padding:10px">' +
       '<label class="f" for="naf">🎧 음원 (mp3, m4a, wav — Suno 결과도)</label><input class="in" id="naf" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple style="padding:10px"><p class="small" style="margin:6px 0 0">여기 올린 파일은 <b>첫 번째 버전</b>으로 저장돼요. 나중에 고친 악보는 곡 화면의 <b>＋ 새 버전 올리기</b>로 더 올리면 돼요.</p></div>') +
-    '<div class="row"><div><label class="f" for="k">종류</label><select class="in" id="k">' + ['편곡', '작곡', '번안곡', '기타'].map(k => '<option' + (s.kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
+    '<div class="row"><div><label class="f" for="k">종류</label><select class="in" id="k">' + ['편곡', '작곡', '번안곡', '찬양팀', '기타'].map(k => '<option' + (s.kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
     '<div><label class="f" for="ky">키</label><input class="in" id="ky" placeholder="예: G, Bb" value="' + esc(s.key) + '"></div><div><label class="f" for="bp">템포</label><input class="in" id="bp" inputmode="numeric" placeholder="BPM" value="' + esc(s.bpm) + '"></div></div>' +
     '<label class="f" for="yl">▶ 유튜브·레퍼런스 링크 <span class="small">— 한 줄에 하나 · 앞에 이름을 붙여도 돼요</span></label><textarea class="in" id="yl" style="min-height:64px" placeholder="예: 원곡 https://youtu.be/…&#10;Suno 데모 https://suno.com/song/…">' + esc(s.links || '') + '</textarea>' +
     '<label class="f" for="me">메모 (코드 진행, 아이디어, 편성 등)</label><textarea class="in" id="me" placeholder="예: 후렴 | G D/F# Em C |&#10;브릿지 4마디 빌드업 후 브레이크">' + esc(s.memo) + '</textarea>' +
@@ -428,20 +434,22 @@ function editSong(s){
       try { const r = await api('saveSong', { id: s.id, title: v('t').trim(), kind: v('k'), key: v('ky').trim(), bpm: v('bp').trim(), memo: v('me'), form: v('fo').trim(), lyrics: v('ly').replace(/\s+$/, ''), links: v('yl').trim() });
         if (sf.length || af.length) { const scores = await Promise.all(sf.map(readFile)), audios = await Promise.all(af.map(readFile));
           await api('saveVersion', r.id, { name: (v('k') === '작곡' ? '작곡' : v('k') === '번안곡' ? '번안' : '편곡') + ' 1차', date: nowStr().slice(0, 10), memo: '' }, scores, audios, []); }
-        clearTimeout(dT); LS.set(DK, null); closeModal(); await loadSongs(true); go({ tab: 'songs', name: 'song', id: r.id }); toast('저장했어요'); }
+        clearTimeout(dT); LS.set(DK, null); closeModal(); await loadSongs(true); go({ tab: 'songs', name: 'song', id: r.id });
+        const P = r.pushed; toast(P && P.error ? '저장했어요 (찬양팀 반영은 못 했어요: ' + P.error + ')' : P && (P.sets || P.lib) ? '저장했어요 · 찬양팀 ' + [P.sets ? '콘티 ' + P.sets + '곳' : '', P.lib ? '가사 보관함' : ''].filter(Boolean).join('·') + '에도 반영' : '저장했어요'); }
       catch(e){ b.disabled = false; b.textContent = '저장'; m.querySelector('#e').textContent = e.message; } };
   });
 }
 async function songView(){
   await Promise.all([loadSongs(), loadLib()]); const s0 = SONGS.find(x => x.id === view.id); if (!s0) return go({ tab: 'songs' }); const s = eff(s0);
   const recs = (await loadRecs()).filter(r => r.songId === s.id);
-  const vers = s.versions.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const vers = own(s).sort((a, b) => b.date.localeCompare(a.date)), TV = tvers(s);
   $app.innerHTML = '<div class="bar"><button class="back" id="bk">← 내 곡</button><h2>' + esc(s.title) + (s.kind ? ' <span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + '</span>' : '') + '</h2><button class="btn line" id="ed">정보 고치기</button></div>' +
     '<div class="card">' + '<div class="small">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', '만든 날 ' + (s.created || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div>' +
       (s.memo ? '<div class="memo" style="margin-top:8px">' + esc(s.memo) + '</div>' : '') + linkCards(s.links) +
       (s.form ? '<div class="form"><b>송폼</b> ' + parseForm(s.form).map(f => '<span>' + esc(f) + '</span>').join('') + '</div>' : '') +
       (s.lyrics ? '<details><summary>가사 보기 (송폼 순서)</summary>' + (s.fromLib ? '<p class="small" style="margin:0 0 4px">📚 찬양팀 가사 보관함에서 가져왔어요. 고치려면 "정보 고치기".</p>' : '') + '<pre class="ly">' + esc(expandLyrics(s)) + '</pre><button class="tb" id="txo">📝 가사 TXT 받기</button></details>' : '') +
       (!s.memo && !s.form && !s.lyrics && !s.links ? '<p class="small" style="margin:6px 0 0">메모·링크·송폼·가사는 "정보 고치기"에서 적을 수 있어요.</p>' : '') + '</div>' +
+    (s.linked ? '<div class="sync">🔄 <b>찬양팀과 연결된 곡</b> — 팀에서 고친 키·송폼·가사는 여기로, 여기서 고친 것은 다가오는 팀 콘티로 반영돼요.</div>' : '') +
     '<p><button class="btn line wide" id="shr">📤 찬양팀 콘티로 보내기</button></p>' +
     '<h3 class="sec">버전 (' + vers.length + ')</h3><p><button class="btn wide" id="nv">＋ 새 버전 올리기 (악보·음원)</button></p>' +
     (vers.length ? vers.map(v => '<div class="ver"><div class="trow"><h4 style="flex:1">' + esc(v.name || '버전') + ' <span class="small">' + esc(v.date) + '</span></h4><button class="tb" data-ev="' + v.id + '">고치기</button></div>' +
@@ -449,6 +457,11 @@ async function songView(){
       '<div class="files">' + (v.scores.length ? '<button class="btn line" data-score="' + v.id + '">🎼 악보 보기 · 필기 (' + v.scores.length + '개 파일)</button>' : '') +
       v.audios.map(a => '<div class="file"><span class="n">🎧 ' + esc(a.name) + ' <span class="small">' + sizeText(a.size) + '</span></span><button class="tb" data-play="' + a.id + '">▶ 듣기</button><div class="audiowrap" id="aw-' + a.id + '"></div></div>').join('') + '</div></div>').join('')
       : '<div class="empty" style="padding:16px">아직 버전이 없어요. 악보나 음원을 올려 "편곡 1차"를 만들어 보세요.</div>') +
+    (TV.length ? '<h3 class="sec">🎵 찬양팀에서 부른 기록 (' + TV.length + ')</h3>' + TV.map(v => '<div class="ver tver ' + esc(v.team) + '"><h4><span class="tbadge ' + esc(v.team) + '">' + (v.team === 'dwave' ? 'D-wave' : '히엘') + '</span>' + esc(dateText(v.date)) + ' <span class="small">' + esc(v.name.replace(/^[^·]*·\s*/, '')) + '</span></h4>' +
+      '<div class="small" style="margin-top:4px">' + [v.no && v.no + '번', v.key && v.key + '키', v.page && v.page + '쪽부터'].filter(Boolean).join(' · ') + '</div>' +
+      (v.form ? '<div class="form"><b>송폼</b> ' + parseForm(v.form).map(f => '<span>' + esc(f) + '</span>').join('') + '</div>' : '') +
+      (v.desc ? '<div class="memo small" style="margin-top:6px">' + esc(v.desc) + '</div>' : '') + linkCards(v.links) +
+      '<div class="trow" style="margin-top:8px">' + (v.scores.length ? '<button class="btn line" data-score="' + v.id + '">🎼 악보 보기 · 내 필기</button>' : '') + '<button class="tb" data-tset="' + esc(v.team + '|' + v.setId) + '">📋 팀 콘티 열기</button></div></div>').join('') : '') +
     '<h3 class="sec">이 곡의 녹음 스케치 (' + recs.length + ')</h3><p><button class="btn line wide" id="rc">🎙 이 곡에 녹음하기</button></p>' +
     recs.map(recRow).join('') +
     '<p style="margin-top:28px"><button class="tb" id="del" style="color:var(--rec)">이 곡 지우기</button></p>';
@@ -460,6 +473,7 @@ async function songView(){
   document.getElementById('rc').onclick = () => go({ tab: 'rec', songId: s.id });
   $app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => editVersion(s, s.versions.find(v => v.id === b.dataset.ev)));
   $app.querySelectorAll('[data-score]').forEach(b => b.onclick = () => go({ tab: 'songs', name: 'score', song: s.id, ver: b.dataset.score }));
+  $app.querySelectorAll('[data-tset]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.tset.split('|'); LS.set('arr-team', t); go({ tab: 'team', team: t, set: id }); });
   bindPlay(); bindRecRows();
   document.getElementById('del').onclick = () => modal('<h3>곡 지우기</h3><p>"' + esc(s.title) + '"와 모든 버전의 악보·음원을 지울까요? (드라이브 휴지통으로 가요. 녹음 스케치는 남아요)</p><div class="row"><button class="btn line" id="c">아니요</button><button class="btn red" id="o">지우기</button></div>', m => {
     m.querySelector('#c').onclick = closeModal; m.querySelector('#o').onclick = async () => { try { await api('deleteSong', s.id); closeModal(); await loadSongs(true); await loadRecs(true); go({ tab: 'songs' }); toast('지웠어요'); } catch(e){ closeModal(); toast(e.message); } }; });
@@ -469,7 +483,7 @@ function bindPlay(){ $app.querySelectorAll('[data-play]').forEach(b => b.onclick
   catch(e){ b.disabled = false; b.textContent = '▶ 듣기'; toast(e.message); } }); }
 function saveBlobURL(url, name){ const a = document.createElement('a'); a.href = url; a.download = name || 'file'; document.body.appendChild(a); a.click(); a.remove(); }
 function editVersion(s, v){
-  const n = s.versions.length + 1;
+  const n = own(s).length + 1;
   v = v || { name: (s.kind === '작곡' ? '작곡 ' : s.kind === '번안곡' ? '번안 ' : '편곡 ') + n + '차', date: nowStr().slice(0, 10), memo: '', scores: [], audios: [] };
   const rm = [];
   modal('<h3>' + (v.id ? '버전 고치기' : '새 버전') + '</h3>' +
@@ -570,7 +584,7 @@ function linkCards(t){ const L = String(t || '').split('\n').map(l => l.trim()).
   return '<div class="lk">' + L.map(x => '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + (x.id ? '<img src="https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="pl" aria-hidden="true">▶</span>' : '<span class="ic" aria-hidden="true">🔗</span>') +
     '<b>' + esc(x.name || (x.id ? '유튜브 영상' : x.u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))) + '</b></a>').join('') + '</div>'; }
 function shareSong(s){
-  const vers = s.versions.filter(v => v.scores && v.scores.length).sort((a, b) => b.date.localeCompare(a.date));
+  const vers = own(s).filter(v => v.scores && v.scores.length).sort((a, b) => b.date.localeCompare(a.date));
   const today = (() => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
   let team = LS.get('arr-team', 'hiel');
   modal('<h3>찬양팀 콘티로 보내기</h3><p class="small" style="margin:0 0 6px">악보는 <b>복사본</b>이 찬양팀 폴더로 가요. 내 원본은 그대로 남아요.</p>' +
@@ -616,8 +630,8 @@ async function calTab(){
   const td = {}; await Promise.all(['hiel', 'dwave'].map(async t => { try { td[t] = await teamData(t); } catch(e){ td[t] = { sets: [] }; } }));
   if (view.tab !== 'cal' || view.name) return;
   const ev = [], d10 = x => String(x || '').slice(0, 10);
-  SONGS.forEach(s => { if (s.created) ev.push({ d: d10(s.created), c: 'song', k: '새 곡', t: s.title, go: { tab: 'songs', name: 'song', id: s.id } });
-    s.versions.forEach(v => ev.push({ d: d10(v.date), c: 'song', k: '버전', t: s.title + (v.name ? ' · ' + v.name : ''), go: { tab: 'songs', name: 'song', id: s.id } })); });
+  SONGS.forEach(s => { if (s.created && s.kind !== '찬양팀') ev.push({ d: d10(s.created), c: 'song', k: '새 곡', t: s.title, go: { tab: 'songs', name: 'song', id: s.id } });
+    own(s).forEach(v => ev.push({ d: d10(v.date), c: 'song', k: '버전', t: s.title + (v.name ? ' · ' + v.name : ''), go: { tab: 'songs', name: 'song', id: s.id } })); });
   RECS.forEach(r => { const s = SONGS.find(x => x.id === r.songId); ev.push({ d: d10(r.date), c: 'rec', k: '녹음', t: (r.name || '녹음') + (s ? ' · ' + s.title : ''), go: s ? { tab: 'songs', name: 'song', id: s.id } : { tab: 'rec' } }); });
   [['hiel', '히엘워십'], ['dwave', 'D-wave']].forEach(([t, n]) => (td[t].sets || []).forEach(x => ev.push({ d: d10(x.date), c: t, k: n, t: x.name || '콘티', go: { tab: 'team', team: t, set: x.id } })));
   const [Y, M] = ym.split('-').map(Number), first = new Date(Y, M - 1, 1).getDay(), days = new Date(Y, M, 0).getDate(), pad = n => String(n).padStart(2, '0');
@@ -671,12 +685,13 @@ const STAMPS = ['빌드업', '브레이크', '다운', '크게', '작게', '반�
 let INK = null;
 async function scoreView(){
   await loadSongs(); const s = SONGS.find(x => x.id === view.song), v = s && s.versions.find(x => x.id === view.ver); if (!v) return go({ tab: 'songs' });
-  $app.innerHTML = '<div class="bar"><button class="back" id="bk">← ' + esc(s.title) + '</button><h2>' + esc(v.name) + '</h2></div><div class="tools" id="tools"></div><div class="pages" id="pages"><div class="loading">악보를 불러오는 중…</div></div>';
+  $app.innerHTML = '<div class="bar"><button class="back" id="bk">← ' + esc(s.title) + '</button><h2>' + esc(v.team ? dateText(v.date) + ' ' + v.name : v.name) + '</h2></div><div class="tools" id="tools"></div><div class="pages" id="pages"><div class="loading">악보를 불러오는 중…</div></div>';
   document.getElementById('bk').onclick = () => go({ tab: 'songs', name: 'song', id: s.id });
   INK = { verId: v.id, title: s.title + ' ' + v.name, pages: [], mine: {}, shared: {}, show: { mine: true, shared: false }, tool: 'pen', color: PENS[1].c, stamp: STAMPS[0], undo: [], dirty: false, drawing: false, penOnly: LS.get('arr-penonly', true) };
   const my = INK; tools();
   try { const a = await api('getAnn', v.id); if (INK === my) INK.mine = a || {}; } catch(e){}
   await renderFiles(v.scores.map(f => f.id), document.getElementById('pages'), true);
+  const pg = v.page > 1 && INK === my && INK.pages[v.page - 1]; if (pg) { const T = document.getElementById('tools'); scrollTo(0, pg.wrap.getBoundingClientRect().top + scrollY - ((T && T.offsetHeight) || 0) - 8); }
 }
 function leaveScore(){ flipClose(); if (INK && INK.dirty) flushSave(); INK = null; }
 async function renderFiles(fids, P, own){
