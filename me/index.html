@@ -72,6 +72,13 @@ a.tab{display:flex;align-items:center;justify-content:center;gap:5px;text-decora
 .btn[disabled]{opacity:.5;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .trow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px}.fsel{min-height:46px;padding:6px 8px;font-size:15px}
+@media(max-width:420px){.frow{grid-template-columns:1fr 1fr}.frow .fsel:last-child{grid-column:1/-1}}
+.jump{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.jump .tb{min-width:42px;min-height:42px;padding:2px 8px;font-weight:700}
+h3.grp{margin:14px 2px 0;font-size:20px;scroll-margin-top:70px}h3.grp .small{font-weight:400}
+.tps{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tps span{font-size:13px;border-radius:99px;padding:1px 9px;background:#EFE9DC;color:#5B4B3A}
+.lnk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font-size:inherit;min-height:0}
+.tpick{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.tpick .tb{min-height:38px;font-size:14px;padding:2px 10px}
 .tb{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 12px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .tb.on{border:2px solid var(--ink);box-shadow:inset 0 -3px 0 var(--brass);font-weight:700}
 .small{font-size:14px;color:var(--sub)}
@@ -359,23 +366,45 @@ const own = s => s.versions.filter(v => !v.team), tvers = s => s.versions.filter
 async function loadSongs(force){ if (!SONGS || force) SONGS = await api('listSongs'); songOpts = SONGS.map(s => ({ id: s.id, title: s.title })); return SONGS; }
 async function loadRecs(force){ if (!RECS || force) RECS = await api('listRecs'); return RECS; }
 
+/* ── 내 곡: 주제·키·가나다 ── */
+const TOPICS = ['경배', '찬양·기쁨', '감사', '십자가·보혈', '부활', '성탄', '성령', '기도', '말씀', '믿음·신뢰', '은혜·사랑', '위로·회복', '헌신·결단', '선교·부흥', '재림·소망'];
+const topicsOf = s => String(s.topic || '').split(/\s*,\s*/).map(t => t.trim()).filter(Boolean), FLT = LS.get('arr-filter', {}) || {};
+const KEYS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+function keyOf(k){ const m = /([A-G])\s*([#♯b♭]?)\s*(m(?!aj)|minor)?/i.exec(String(k || '')); if (!m) return '-'; return m[1].toUpperCase() + (m[2] === '♯' ? '#' : m[2] === '♭' ? 'b' : m[2]) + (m[3] ? 'm' : ''); }
+function keyRank(k){ if (k === '-') return 999; const b = k.replace(/m$/, ''), i = KEYS.indexOf(b); return (i < 0 ? 900 : i * 2) + (k.endsWith('m') ? 1 : 0); }
+function initOf(t){ const c = String(t || '').replace(/^[^0-9A-Za-z가-힣]+/, '')[0] || ''; const n = c.charCodeAt(0);
+  if (n >= 0xAC00 && n <= 0xD7A3) return 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[Math.floor((n - 0xAC00) / 588)];
+  if (/[A-Za-z]/.test(c)) return 'A-Z'; return c ? '-' : '-'; }
+
 /* ── 내 곡 ── */
 async function songsTab(){
   if (!SONGS) $app.innerHTML = tabs() + '<div class="loading">불러오는 중…</div>', bindTabs();
   await loadSongs();
-  const q = (view.q || '').replace(/\s/g, ''), kind = view.kind || '';
-  const list = SONGS.filter(s => (!q || s.title.replace(/\s/g, '').includes(q)) && (!kind || s.kind === kind));
+  const q = (view.q || '').replace(/\s/g, ''), kind = view.kind || '', tp = FLT.topic || '', ky = FLT.key || '', so = FLT.sort || 'new';
+  const keysAll = [...new Set(SONGS.map(s => keyOf(s.key)))].sort((a, b) => keyRank(a) - keyRank(b)), tpAll = [...new Set(TOPICS.concat(...SONGS.map(s => topicsOf(s))))];
+  let list = SONGS.filter(s => (!q || s.title.replace(/\s/g, '').includes(q)) && (!kind || s.kind === kind) && (!tp || (tp === '-' ? !topicsOf(s).length : topicsOf(s).includes(tp))) && (!ky || keyOf(s.key) === ky));
+  if (so === 'abc') list = list.slice().sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+  if (so === 'key') list = list.slice().sort((a, b) => keyRank(keyOf(a.key)) - keyRank(keyOf(b.key)) || a.title.localeCompare(b.title, 'ko'));
+  const grpOf = s => so === 'abc' ? initOf(s.title) : so === 'key' ? keyOf(s.key) : '', gs = [];
+  const sel = (id, cur, opts) => '<select class="in fsel" id="' + id + '">' + opts.map(([v, n]) => '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>';
   $app.innerHTML = tabs() + '<p><button class="btn wide" id="newSong">＋ 새 곡 만들기</button></p><p style="margin-top:-4px"><button class="btn line wide" id="txtIn">📄 TXT 가사 올리기 (여러 곡 한꺼번에)</button></p><input type="file" id="txtF" accept=".txt,text/plain" multiple hidden>' +
     '<input class="search" id="q" type="search" placeholder="곡 제목으로 찾기" value="' + esc(view.q || '') + '">' +
     '<div class="trow" style="margin:-4px 0 12px">' + [['', '전체'], ['작곡', '작곡'], ['편곡', '편곡'], ['번안곡', '번안곡'], ['찬양팀', '찬양팀']].map(([k, n]) => '<button class="tb' + (kind === k ? ' on' : '') + '" data-kind="' + k + '">' + n + '</button>').join('') + '</div>' +
-    (list.length ? '<div class="list">' + list.map(s => '<button class="item" data-song="' + s.id + '"><b>' + esc(s.title || '(제목 없음)') + '</b>' + (s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + '</span>' : '') +
-      '<div class="m">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', own(s).length ? '버전 ' + own(s).length + '개' : '', s.team ? '🎵 팀 ' + s.team + '번' : '', s.recCount ? '녹음 ' + s.recCount + '개' : '', '고친 날 ' + (s.updated || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div></button>').join('') + '</div>'
+    '<div class="frow">' + sel('fTp', tp, [['', '주제 전체']].concat(tpAll.map(t => [t, t]), [['-', '주제 없음']])) + sel('fKy', ky, [['', '키 전체']].concat(keysAll.map(k => [k, k === '-' ? '키 없음' : k + '키']))) +
+      sel('fSo', so, [['new', '최근 고친 순'], ['abc', '가나다순'], ['key', '키별로 묶기']]) + '</div>' +
+    '<p class="small" style="margin:-4px 0 8px">' + list.length + '곡' + (tp || ky ? ' · <button class="lnk" id="fClr">거르기 풀기</button>' : '') + '</p>' +
+    (so !== 'new' && list.length ? '<div class="jump">' + [...new Set(list.map(grpOf))].map(g => '<button class="tb" data-jump="' + esc(g) + '">' + esc(g === '-' ? '키 없음' : g) + '</button>').join('') + '</div>' : '') +
+    (list.length ? '<div class="list">' + list.map(s => { const g = grpOf(s), h = so !== 'new' && !gs.includes(g) ? (gs.push(g), '<h3 class="grp" id="g-' + esc(g) + '">' + esc(g === '-' ? (so === 'key' ? '키 없음' : '기타') : so === 'key' ? g + '키' : g) + ' <span class="small">' + list.filter(x => grpOf(x) === g).length + '곡</span></h3>') : ''; return h + '<button class="item" data-song="' + s.id + '"><b>' + esc(s.title || '(제목 없음)') + '</b>' + (s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + '</span>' : '') +
+      '<div class="m">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', own(s).length ? '버전 ' + own(s).length + '개' : '', s.team ? '🎵 팀 ' + s.team + '번' : '', s.recCount ? '녹음 ' + s.recCount + '개' : '', '고친 날 ' + (s.updated || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div>' + (topicsOf(s).length ? '<div class="tps">' + topicsOf(s).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') + '</button>'; }).join('') + '</div>'
       : '<div class="empty">' + (SONGS.length ? '찾는 곡이 없어요.' : '아직 곡이 없어요. "새 곡 만들기"로 시작해 보세요.') + '</div>');
   bindTabs();
   document.getElementById('newSong').onclick = () => editSong(null);
   const tf = document.getElementById('txtF'); document.getElementById('txtIn').onclick = () => tf.click(); tf.onchange = () => { const fs = [...tf.files]; tf.value = ''; if (fs.length) importTxt(fs); };
   const qi = document.getElementById('q'); qi.oninput = () => { view.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const p = qi.selectionStart; songsTab().then(() => { const n = document.getElementById('q'); n.focus(); n.setSelectionRange(p, p); }); }, 250); };
   $app.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { view.kind = b.dataset.kind; songsTab(); });
+  [['fTp', 'topic'], ['fKy', 'key'], ['fSo', 'sort']].forEach(([id, k]) => { document.getElementById(id).onchange = e => { FLT[k] = e.target.value; LS.set('arr-filter', FLT); songsTab(); }; });
+  const fc = document.getElementById('fClr'); if (fc) fc.onclick = () => { FLT.topic = ''; FLT.key = ''; LS.set('arr-filter', FLT); songsTab(); };
+  $app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { const h = document.getElementById('g-' + b.dataset.jump); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $app.querySelectorAll('[data-song]').forEach(b => b.onclick = () => go({ tab: 'songs', name: 'song', id: b.dataset.song }));
 }
 /* TXT 가사 → 내 곡 (같은 제목이면 가사만 바꾸고, 없으면 새 곡) */
@@ -398,8 +427,8 @@ function importTxt(files){
 }
 function editSong(s){
   s = s || { title: '', kind: '편곡', key: '', bpm: '', memo: '', form: '', lyrics: '', links: '' };
-  const DK = 'arr-songdraft-' + (s.id || 'new'), FK = ['t', 'k', 'ky', 'bp', 'yl', 'me', 'fo', 'ly'], d0 = LS.get(DK, null);
-  const base = { t: s.title, k: s.kind || '편곡', ky: s.key, bp: s.bpm, yl: s.links || '', me: s.memo, fo: s.form, ly: s.lyrics }, same = v => FK.every(k => String(v[k] || '') === String(base[k] || ''));
+  const DK = 'arr-songdraft-' + (s.id || 'new'), FK = ['t', 'k', 'ky', 'bp', 'tp', 'yl', 'me', 'fo', 'ly'], d0 = LS.get(DK, null);
+  const base = { t: s.title, k: s.kind || '편곡', ky: s.key, bp: s.bpm, tp: s.topic || '', yl: s.links || '', me: s.memo, fo: s.form, ly: s.lyrics }, same = v => FK.every(k => String(v[k] || '') === String(base[k] || ''));
   const dr = d0 && d0.v && !same(d0.v) ? d0 : null, when = t => { const d = new Date(t), h = d.getHours(); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
   modal('<h3>' + (s.id ? '곡 정보 고치기' : '새 곡') + '</h3>' +
     (dr ? '<div class="card" id="drb" style="background:#FFF8E6;border-color:#E8C77A;padding:10px 12px;margin:0 0 6px"><b>💾 자동 저장된 내용을 이어서 보여 드려요</b><div class="small">' + esc(when(dr.t)) + ' 저장' + (s.id ? '' : ' · 악보·음원 파일은 다시 골라 주세요') + '</div><button class="tb" id="drx" style="margin-top:6px">' + (s.id ? '원래 내용으로 되돌리기' : '지우고 처음부터 쓰기') + '</button></div>' : '<p class="small" style="margin:-4px 0 4px">💾 쓰는 내용은 자동 저장돼요. 실수로 닫아도 다시 열면 이어서 쓸 수 있어요.</p>') +
@@ -409,6 +438,8 @@ function editSong(s){
       '<label class="f" for="naf">🎧 음원 (mp3, m4a, wav — Suno 결과도)</label><input class="in" id="naf" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple style="padding:10px"><p class="small" style="margin:6px 0 0">여기 올린 파일은 <b>첫 번째 버전</b>으로 저장돼요. 나중에 고친 악보는 곡 화면의 <b>＋ 새 버전 올리기</b>로 더 올리면 돼요.</p></div>') +
     '<div class="row"><div><label class="f" for="k">종류</label><select class="in" id="k">' + ['편곡', '작곡', '번안곡', '찬양팀', '기타'].map(k => '<option' + (s.kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
     '<div><label class="f" for="ky">키</label><input class="in" id="ky" placeholder="예: G, Bb" value="' + esc(s.key) + '"></div><div><label class="f" for="bp">템포</label><input class="in" id="bp" inputmode="numeric" placeholder="BPM" value="' + esc(s.bpm) + '"></div></div>' +
+    '<label class="f" for="tp">주제 <span class="small">— 눌러서 고르기 · 여러 개 가능 · 직접 써도 돼요(쉼표로 구분)</span></label><input class="in" id="tp" placeholder="예: 경배, 성탄" value="' + esc(s.topic || '') + '">' +
+    '<div class="tpick" id="tpk"></div>' +
     '<label class="f" for="yl">▶ 유튜브·레퍼런스 링크 <span class="small">— 한 줄에 하나 · 앞에 이름을 붙여도 돼요</span></label><textarea class="in" id="yl" style="min-height:64px" placeholder="예: 원곡 https://youtu.be/…&#10;Suno 데모 https://suno.com/song/…">' + esc(s.links || '') + '</textarea>' +
     '<label class="f" for="me">메모 (코드 진행, 아이디어, 편성 등)</label><textarea class="in" id="me" placeholder="예: 후렴 | G D/F# Em C |&#10;브릿지 4마디 빌드업 후 브레이크">' + esc(s.memo) + '</textarea>' +
     '<label class="f" for="fo">송폼 <span class="small">— A1·A2=1·2절 · I(8)=Intro 8마디 · A(+2)=2마디 쉬고 · Bx2=두 번 반복 · Bis=끝부분 반복(Bisx3=세 번) · Tag=삽입곡·따로 편곡</span></label><input class="in" id="fo" placeholder="I(8) / A1 / B1 / A2 / B2 x2 / C / B x2 / O" value="' + esc(s.form) + '">' +
@@ -422,6 +453,10 @@ function editSong(s){
     m.addEventListener('input', () => { clearTimeout(dT); dT = setTimeout(keep, 400); }); m.addEventListener('click', () => { clearTimeout(dT); dT = setTimeout(keep, 400); }); m.addEventListener('change', () => { clearTimeout(dT); dT = setTimeout(keep, 400); });
     const drx = m.querySelector('#drx'); if (drx) drx.onclick = e => { e.stopPropagation(); if (!drx.dataset.sure) { drx.dataset.sure = '1'; drx.textContent = '지금 쓴 내용이 사라져요. 한 번 더 누르세요'; return; } LS.set(DK, null); put(base); m.querySelector('#drb').remove(); toast(s.id ? '원래 내용으로 되돌렸어요' : '처음부터 쓸 수 있어요'); };
     m.querySelector('#c').onclick = () => { clearTimeout(dT); keep(); if (LS.get(DK, null)) toast('쓰던 내용은 자동 저장됐어요'); closeModal(); };
+    const TPI = m.querySelector('#tp'), TPK = m.querySelector('#tpk'), tpDraw = () => { const cur = topicsOf({ topic: TPI.value }), all = [...new Set(TOPICS.concat(...(SONGS || []).map(topicsOf), cur))];
+      TPK.innerHTML = all.map(t => '<button type="button" class="tb' + (cur.includes(t) ? ' on' : '') + '" data-tp="' + esc(t) + '">' + esc(t) + '</button>').join('');
+      TPK.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const c = topicsOf({ topic: TPI.value }), t = b.dataset.tp; TPI.value = (c.includes(t) ? c.filter(x => x !== t) : c.concat(t)).join(', '); tpDraw(); }); };
+    tpDraw(); TPI.addEventListener('input', tpDraw);
     const F = m.querySelector('#fo'), T = m.querySelector('#ly'), TT = m.querySelector('#t'), LB = m.querySelector('#lb'), LM = m.querySelector('#lbm');
     m.querySelector('#fr').onclick = () => { const r = frameLyrics(F.value, T.value); if (r == null) return toast('송폼을 먼저 적어 주세요'); T.value = r; T.focus(); toast('송폼 순서대로 가사 칸을 정리했어요'); };
     const chk = () => { const L = libFind(TT.value); LB.disabled = !L; LM.textContent = L ? '보관함에 "' + L.title + '" 가사가 있어요.' : (LIB && TT.value.trim() ? '보관함에 같은 제목의 가사가 없어요.' : ''); };
@@ -432,7 +467,7 @@ function editSong(s){
       if (sf.some(f => /\.hwpx?$/i.test(f.name))) return E.textContent = '한글 파일은 PDF로 저장해서 올려 주세요.';
       const total = sf.concat(af).reduce((a, f) => a + f.size, 0); if (total > 40 * 1048576) return E.textContent = '파일이 너무 커요. 40MB 이하로 나눠서 올려 주세요.';
       const b = ev.target; b.disabled = true; b.textContent = total ? '올리는 중… (' + sizeText(total) + ')' : '저장하는 중…';
-      try { const r = await api('saveSong', { id: s.id, title: v('t').trim(), kind: v('k'), key: v('ky').trim(), bpm: v('bp').trim(), memo: v('me'), form: v('fo').trim(), lyrics: v('ly').replace(/\s+$/, ''), links: v('yl').trim() });
+      try { const r = await api('saveSong', { id: s.id, title: v('t').trim(), kind: v('k'), key: v('ky').trim(), bpm: v('bp').trim(), topic: topicsOf({ topic: v('tp') }).join(', '), memo: v('me'), form: v('fo').trim(), lyrics: v('ly').replace(/\s+$/, ''), links: v('yl').trim() });
         if (sf.length || af.length) { const scores = await Promise.all(sf.map(readFile)), audios = await Promise.all(af.map(readFile));
           await api('saveVersion', r.id, { name: (v('k') === '작곡' ? '작곡' : v('k') === '번안곡' ? '번안' : '편곡') + ' 1차', date: nowStr().slice(0, 10), memo: '' }, scores, audios, []); }
         clearTimeout(dT); LS.set(DK, null); closeModal(); await loadSongs(true); go({ tab: 'songs', name: 'song', id: r.id });
