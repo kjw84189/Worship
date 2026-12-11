@@ -367,7 +367,7 @@ async function loadSongs(force){ if (!SONGS || force) SONGS = await api('listSon
 async function loadRecs(force){ if (!RECS || force) RECS = await api('listRecs'); return RECS; }
 
 /* ── 내 곡: 주제·키·가나다 ── */
-const TOPICS = ['경배', '찬양·기쁨', '감사', '십자가·보혈', '부활', '성탄', '성령', '기도', '말씀', '믿음·신뢰', '은혜·사랑', '위로·회복', '헌신·결단', '선교·부흥', '재림·소망'];
+const TOPICS = ['찬송가', '경배', '찬양·기쁨', '감사', '십자가·보혈', '부활', '성탄', '성령', '기도', '말씀', '믿음·신뢰', '은혜·사랑', '위로·회복', '헌신·결단', '선교·부흥', '재림·소망'];
 const topicsOf = s => String(s.topic || '').split(/\s*,\s*/).map(t => t.trim()).filter(Boolean), FLT = LS.get('arr-filter', {}) || {};
 const KEYS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
 function keyOf(k){ const m = /([A-G])\s*([#♯b♭]?)\s*(m(?!aj)|minor)?/i.exec(String(k || '')); if (!m) return '-'; return m[1].toUpperCase() + (m[2] === '♯' ? '#' : m[2] === '♭' ? 'b' : m[2]) + (m[3] ? 'm' : ''); }
@@ -382,17 +382,20 @@ async function songsTab(){
   await loadSongs();
   const q = (view.q || '').replace(/\s/g, ''), kind = view.kind || '', tp = FLT.topic || '', ky = FLT.key || '', so = FLT.sort || 'new';
   const keysAll = [...new Set(SONGS.map(s => keyOf(s.key)))].sort((a, b) => keyRank(a) - keyRank(b)), tpAll = [...new Set(TOPICS.concat(...SONGS.map(s => topicsOf(s))))];
-  let list = SONGS.filter(s => (!q || s.title.replace(/\s/g, '').includes(q)) && (!kind || s.kind === kind) && (!tp || (tp === '-' ? !topicsOf(s).length : topicsOf(s).includes(tp))) && (!ky || keyOf(s.key) === ky));
+  const isH = s => topicsOf(s).includes('찬송가'), hym = kind === '찬송가';
+  let list = SONGS.filter(s => (!q || s.title.replace(/\s/g, '').includes(q)) && (hym ? isH(s) : (!kind || s.kind === kind) && (q || tp === '찬송가' || !isH(s))) && (!tp || (tp === '-' ? !topicsOf(s).length : topicsOf(s).includes(tp))) && (!ky || keyOf(s.key) === ky));
+  const hNo = s => +((/(\d+)\s*장/.exec(s.title) || [])[1] || 9999);
+  if (hym && so === 'new') list = list.slice().sort((a, b) => hNo(a) - hNo(b) || a.title.localeCompare(b.title, 'ko'));
   if (so === 'abc') list = list.slice().sort((a, b) => a.title.localeCompare(b.title, 'ko'));
   if (so === 'key') list = list.slice().sort((a, b) => keyRank(keyOf(a.key)) - keyRank(keyOf(b.key)) || a.title.localeCompare(b.title, 'ko'));
   const grpOf = s => so === 'abc' ? initOf(s.title) : so === 'key' ? keyOf(s.key) : '', gs = [];
   const sel = (id, cur, opts) => '<select class="in fsel" id="' + id + '">' + opts.map(([v, n]) => '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>';
   $app.innerHTML = tabs() + '<p><button class="btn wide" id="newSong">＋ 새 곡 만들기</button></p><p style="margin-top:-4px"><button class="btn line wide" id="txtIn">📄 TXT 가사 올리기 (여러 곡 한꺼번에)</button></p><input type="file" id="txtF" accept=".txt,text/plain" multiple hidden>' +
     '<input class="search" id="q" type="search" placeholder="곡 제목으로 찾기" value="' + esc(view.q || '') + '">' +
-    '<div class="trow" style="margin:-4px 0 12px">' + [['', '전체'], ['작곡', '작곡'], ['편곡', '편곡'], ['번안곡', '번안곡'], ['찬양팀', '찬양팀']].map(([k, n]) => '<button class="tb' + (kind === k ? ' on' : '') + '" data-kind="' + k + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="trow" style="margin:-4px 0 12px">' + [['', '전체'], ['작곡', '작곡'], ['편곡', '편곡'], ['번안곡', '번안곡'], ['찬양팀', '찬양팀'], ['찬송가', '찬송가']].map(([k, n]) => '<button class="tb' + (kind === k ? ' on' : '') + '" data-kind="' + k + '">' + n + '</button>').join('') + '</div>' +
     '<div class="frow">' + sel('fTp', tp, [['', '주제 전체']].concat(tpAll.map(t => [t, t]), [['-', '주제 없음']])) + sel('fKy', ky, [['', '키 전체']].concat(keysAll.map(k => [k, k === '-' ? '키 없음' : k + '키']))) +
-      sel('fSo', so, [['new', '최근 고친 순'], ['abc', '가나다순'], ['key', '키별로 묶기']]) + '</div>' +
-    '<p class="small" style="margin:-4px 0 8px">' + list.length + '곡' + (tp || ky ? ' · <button class="lnk" id="fClr">거르기 풀기</button>' : '') + '</p>' +
+      sel('fSo', so, [['new', hym ? '장 순서' : '최근 고친 순'], ['abc', '가나다순'], ['key', '키별로 묶기']]) + '</div>' +
+    '<p class="small" style="margin:-4px 0 8px">' + list.length + '곡' + (!hym && !kind && !q && tp !== '찬송가' ? ' · 찬송가 ' + SONGS.filter(isH).length + '곡은 <b>찬송가</b> 칸에 따로 있어요' : '') + (hym && so === 'new' ? ' · 장 순서' : '') + (tp || ky ? ' · <button class="lnk" id="fClr">거르기 풀기</button>' : '') + '</p>' +
     (so !== 'new' && list.length ? '<div class="jump">' + [...new Set(list.map(grpOf))].map(g => '<button class="tb" data-jump="' + esc(g) + '">' + esc(g === '-' ? '키 없음' : g) + '</button>').join('') + '</div>' : '') +
     (list.length ? '<div class="list">' + list.map(s => { const g = grpOf(s), h = so !== 'new' && !gs.includes(g) ? (gs.push(g), '<h3 class="grp" id="g-' + esc(g) + '">' + esc(g === '-' ? (so === 'key' ? '키 없음' : '기타') : so === 'key' ? g + '키' : g) + ' <span class="small">' + list.filter(x => grpOf(x) === g).length + '곡</span></h3>') : ''; return h + '<button class="item" data-song="' + s.id + '"><b>' + esc(s.title || '(제목 없음)') + '</b>' + (s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + '</span>' : '') +
       '<div class="m">' + [s.key && s.key + '키', s.bpm && s.bpm + ' BPM', own(s).length ? '버전 ' + own(s).length + '개' : '', s.team ? '🎵 팀 ' + s.team + '번' : '', s.recCount ? '녹음 ' + s.recCount + '개' : '', '고친 날 ' + (s.updated || '').slice(0, 10)].filter(Boolean).join(' · ') + '</div>' + (topicsOf(s).length ? '<div class="tps">' + topicsOf(s).map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') + '</button>'; }).join('') + '</div>'
