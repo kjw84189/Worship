@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설교 노트</title>
+<meta name="apple-mobile-web-app-title" content="설교 노트">
+<meta name="theme-color" content="#5B1A2A">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* 설교 노트 앱(구글)으로 넘어가는 시작 화면. 설교·자료는 여기 없고 구글 쪽에만 있습니다. */
+html,body{margin:0;height:100%}
+body{background:#5B1A2A;color:#fff;font:18px/1.7 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+h1{font-size:26px;margin:18px 0 6px}
+p{margin:6px 0;opacity:.9}
+a.go{display:inline-block;margin-top:18px;background:#fff;color:#5B1A2A;font-weight:700;text-decoration:none;border-radius:14px;padding:13px 26px;min-height:24px}
+.add{display:none;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin-top:18px;text-align:left;max-width:340px}
+.add b{color:#FFE7A8}
+body.adding .add{display:block}
+body.adding .wait{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="apple-touch-icon.png" alt="">
+<h1>설교 노트</h1>
+<p class="wait">여는 중입니다…</p>
+<div class="add">
+<p>이 화면에서 홈 화면에 추가하세요.</p>
+<p>크롬 주소창 오른쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → 추가</p>
+</div>
+<a class="go" href="#" id="go">설교 노트 열기</a>
+</main>
+<script>
+// 실제 앱 주소 (앱을 고쳐도 이 주소는 바뀌지 않습니다)
+var APP = "https://script.google.com/macros/s/AKfycbxE39YNkt72HlTj_hXqpT1IBsRLRoVvUT5Sts3mL2zAqjhatPRy9D9zx9rP2vEmlIiP/exec";
+document.getElementById('go').href = APP;
+if (/[?&]add\b/.test(location.search)) {
+  // 홈 화면 추가용: 넘어가지 않고 머무름. 저장되는 주소에서는 ?add를 지움
+  document.body.className = 'adding';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+} else {
+  setTimeout(function () { location.replace(APP); }, 600);
+}
+</script>
+</body>
+</html>
