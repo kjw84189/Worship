@@ -196,7 +196,7 @@ body.t-hiel .btn.main{color:#231D17}
       <p class="sub">해당하는 방식을 골라 주세요.</p>
       <div class="opts" data-single="mode">
         <button class="opt" type="button" data-v="교회 봉사자 (자원)" aria-pressed="false"><strong>교회 봉사자</strong><span>교회 성도로서 자원하는 마음으로 섬깁니다.</span></button>
-        <button class="opt" type="button" data-v="전문 연주자 (사역 서약)" aria-pressed="false"><strong>전문 연주자</strong><span>사역 서약서를 작성하고 사역자로 섬깁니다.</span></button>
+        <button class="opt" type="button" data-v="전문 연주자" aria-pressed="false"><strong>전문 연주자</strong><span>전공자 또는 이에 준하는 실력으로 사역자로 섬깁니다.</span></button>
       </div>
     </section>
 
@@ -225,36 +225,24 @@ body.t-hiel .btn.main{color:#231D17}
       <div class="other" id="instOtherWrap"><input type="text" id="instOther" placeholder="악기 이름을 적어 주세요" aria-label="그 밖의 악기"></div>
     </section>
 
-    <!-- 3. 인적 사항 -->
-    <section class="screen" data-key="info" data-name="인적 사항">
+    <!-- 기본 정보 -->
+    <section class="screen" data-key="info" data-name="기본 정보">
       <p class="step"></p>
       <h2>지원하시는 분을<br><b>소개해 주세요</b></h2>
       <label class="f"><span>성명<em>필수</em></span><input type="text" id="name" autocomplete="name"></label>
-      <label class="f"><span>생년월일</span><input type="date" id="birth"></label>
       <label class="f"><span>연락처<em>필수</em></span><input type="tel" id="phone" placeholder="010-1234-5678" autocomplete="tel"></label>
       <label class="f"><span>이메일<em>필수</em></span><input type="email" id="email" autocomplete="email"></label>
-      <label class="f"><span>주소</span><input type="text" id="addr" autocomplete="street-address"></label>
-      <label class="f"><span>직업 / 학교</span><input type="text" id="job"></label>
-    </section>
-
-    <!-- 4. 신앙 -->
-    <section class="screen" data-key="faith" data-name="신앙과 교회 생활">
-      <p class="step"></p>
-      <h2>신앙과<br><b>교회 생활</b></h2>
+      <label class="f"><span>생년월일</span><input type="date" id="birth"></label>
       <p class="q">출석 교회 <em>필수</em></p>
       <div class="chips" data-single="church">
         <button class="chip" type="button" data-v="대원교회" aria-pressed="false">대원교회</button>
         <button class="chip" type="button" data-v="__other__" aria-pressed="false">다른 교회</button>
       </div>
-      <div class="other" id="churchOtherWrap"><input type="text" id="churchOther" placeholder="교회 이름을 적어 주세요" aria-label="다른 교회 이름"></div>
-      <label class="f"><span>소속 교단</span><input type="text" id="denom" placeholder="예: 기독교대한감리회"></label>
-      <p class="hint" style="margin-top:8px">한국 교회에서 이단으로 규정되지 않은 정통 교단이면 교단과 교파에 관계없이 지원하실 수 있습니다.</p>
-      <p class="q">대원교회 등록</p>
-      <div class="chips" data-single="reg">
-        <button class="chip" type="button" data-v="등록" aria-pressed="false">등록</button>
-        <button class="chip" type="button" data-v="미등록" aria-pressed="false">미등록</button>
+      <div class="other" id="churchOtherWrap">
+        <input type="text" id="churchOther" placeholder="교회 이름" aria-label="다른 교회 이름">
+        <label class="f"><span>소속 교단</span><input type="text" id="denom" placeholder="예: 기독교대한감리회"></label>
+        <p class="hint" style="margin-top:8px">한국 교회에서 이단으로 규정되지 않은 정통 교단이면 교단과 교파에 관계없이 지원하실 수 있습니다.</p>
       </div>
-      <label class="f"><span>대원교회 등록 연도</span><input type="text" id="regYear" inputmode="numeric" placeholder="예: 2015"></label>
       <p class="q">세례</p>
       <div class="chips" data-single="bapt">
         <button class="chip" type="button" data-v="세례" aria-pressed="false">세례</button>
@@ -262,11 +250,9 @@ body.t-hiel .btn.main{color:#231D17}
         <button class="chip" type="button" data-v="학습" aria-pressed="false">학습</button>
         <button class="chip" type="button" data-v="아직 받지 않음" aria-pressed="false">아직 받지 않음</button>
       </div>
-      <label class="f"><span>직분 · 교구·속회</span><input type="text" id="office"></label>
-      <label class="f"><span>현재 봉사하는 곳</span><textarea id="serving" style="min-height:96px"></textarea></label>
     </section>
 
-    <!-- 5. 음악 경력 -->
+    <!-- 음악 경력 -->
     <section class="screen" data-key="music" data-name="음악 경력">
       <p class="step"></p>
       <h2>음악으로 걸어온<br><b>길을 들려주세요</b></h2>
@@ -275,9 +261,10 @@ body.t-hiel .btn.main{color:#231D17}
         <button class="chip" type="button" data-v="전공" aria-pressed="false">전공</button>
         <button class="chip" type="button" data-v="비전공" aria-pressed="false">비전공</button>
       </div>
-      <label class="f"><span>학교 · 전공</span><input type="text" id="school"></label>
+      <div class="other" id="schoolWrap"><input type="text" id="school" placeholder="학교 · 전공 (예: OO대학교 실용음악과 드럼)" aria-label="학교와 전공"></div>
       <label class="f"><span>악기·노래 경력 (년)</span><input type="text" id="years" inputmode="numeric"></label>
-      <label class="f"><span>찬양팀·연주 사역 경력</span><textarea id="career" placeholder="교회·팀 이름, 기간, 맡은 파트"></textarea></label>
+      <label class="f"><span>찬양팀·연주 사역 경력</span><textarea id="career" placeholder="기간 · 교회/단체 · 맡은 파트&#10;예) 2019–2024 OO교회 청년부 찬양팀 드럼"></textarea></label>
+      <label class="f"><span>연주·세션 / 레슨·지도 / 수상 경력</span><textarea id="extra" placeholder="있으시면 자유롭게 적어 주세요.&#10;예) 2022 OO집회 세션, 2020–현재 OO학원 강사, 2018 OO콩쿠르 입상"></textarea></label>
       <label class="f"><span>갖고 있는 장비</span><input type="text" id="gear" placeholder="악기, 이펙트, 인이어 등"></label>
       <label class="f"><span>영상 링크 1 · 빠른 곡</span><input type="text" id="v1" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
       <label class="f"><span>영상 링크 2 · 느린 곡</span><input type="text" id="v2" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
@@ -301,19 +288,12 @@ body.t-hiel .btn.main{color:#231D17}
       </div>
     </section>
 
-    <!-- 7. 지원 동기 -->
+    <!-- 지원 동기 -->
     <section class="screen" data-key="motive" data-name="지원 동기">
       <p class="step"></p>
       <h2>찬양으로 만난<br><b>하나님을 나눠 주세요</b></h2>
       <p class="sub">찬양팀으로 섬기고 싶은 이유와 신앙 고백을 자유롭게 적어 주세요.</p>
-      <label class="f"><span>지원 동기와 신앙 고백<em>필수</em></span><textarea id="motive" style="min-height:220px"></textarea></label>
-    </section>
-
-    <!-- 8. 확인·동의 -->
-    <section class="screen" data-key="confirm" data-name="확인">
-      <p class="step"></p>
-      <h2>마지막으로<br><b>확인해 주세요</b></h2>
-      <dl class="review" id="review"></dl>
+      <label class="f"><span>지원 동기와 신앙 고백<em>필수</em></span><textarea id="motive" style="min-height:200px"></textarea></label>
       <div class="sched" style="margin-top:26px">
         <h3>개인정보 수집·이용 동의</h3>
         <p style="margin:0;color:var(--muted);font-size:16px">대원교회는 이 지원서의 개인정보를 찬양팀 선발과 사역 연락에만 사용하고, 선발되지 않으면 바로 폐기합니다.</p>
@@ -326,7 +306,6 @@ body.t-hiel .btn.main{color:#231D17}
       <div class="ring" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="var(--accentText)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
       <h2>지원서가<br><b>접수되었습니다</b></h2>
       <p class="sub">귀한 마음으로 지원해 주셔서 감사합니다.<br>보내 주신 내용을 확인한 뒤 연락드리겠습니다.</p>
-      <p class="sub" id="proNote" style="display:none">전문 연주자로 지원하신 분은 이력서를<br><a href="mailto:kjw84189@gmail.com">kjw84189@gmail.com</a>으로 보내 주세요.</p>
       <div class="contact">문의 · 예배부 곽지웅 목사<br>
         <a href="tel:010-9141-9400">전화 걸기</a><a href="mailto:kjw84189@gmail.com">이메일 보내기</a>
       </div>
@@ -346,9 +325,8 @@ body.t-hiel .btn.main{color:#231D17}
 // ── 구글 설문지 연결 (응답은 구글 시트에 저장됩니다)
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdsLNXM2l1ajJVPbyWdGmDmXwN0_YoyHaqjcniEESkAlklT1w/formResponse';
 const E = {team:60175973, mode:1821581794, singer:968821920, inst:1808062425, name:1075463922, birth:1162424828,
-  phone:1915699036, email:446202106, addr:1600059763, job:1650533005, church:970048181, denom:727488578,
-  reg:1438518138, regYear:1138738141, bapt:2078055791, office:14809419, serving:1216181853, major:1770216113,
-  school:457673042, years:990685733, career:935317672, gear:2127539812, v1:922354493, v2:1984647757,
+  phone:1915699036, email:446202106, church:970048181, denom:727488578, bapt:2078055791, major:1770216113,
+  school:457673042, years:990685733, career:935317672, extra:1828597325, gear:2127539812, v1:922354493, v2:1984647757,
   agreeHiel:934587765, agreeDwave:1144660605, motive:1579086081, privacy:167377270};
 const flow = [...document.querySelectorAll('.screen[data-key]')].map(x => x.dataset.key).filter(k => k !== 'intro' && k !== 'done');
 const LAST = flow.length;
@@ -382,23 +360,26 @@ function show(k){
     if ($('schedHiel')) $('schedHiel').style.display = t.some(x => x.startsWith('히엘')) ? '' : 'none';
     if ($('schedDwave')) $('schedDwave').style.display = t.some(x => x.startsWith('Dwave')) ? '' : 'none';
   }
-  if (k === 'confirm') buildReview();
+  if (typeof save === 'function' && k !== 'done' && k !== 'intro') save();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 // 칩·카드 선택
 document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => {
-  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); theme();
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); theme(); save();
 }));
 document.querySelectorAll('[data-single]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('.chip, .opt'); if (!b) return;
   g.querySelectorAll('.chip, .opt').forEach(x => x.setAttribute('aria-pressed', x === b));
   if (g.dataset.single === 'church') $('churchOtherWrap').classList.toggle('on', b.dataset.v === '__other__');
+  if (g.dataset.single === 'major') $('schoolWrap').classList.toggle('on', b.dataset.v === '전공');
+  save();
 }));
 document.querySelectorAll('[data-multi]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
   if (g.dataset.multi === 'inst') $('instOtherWrap').classList.toggle('on', picked('[data-multi="inst"]').includes('__other__'));
+  save();
 }));
 
 function check(k){
@@ -410,7 +391,7 @@ function check(k){
     if (!val('phone')) return '연락처를 적어 주세요.';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email'))) return '이메일 주소를 확인해 주세요.';
   }
-  if (k === 'faith'){
+  if (k === 'info'){
     const c = picked('[data-single="church"]');
     if (!c.length) return '출석 교회를 골라 주세요.';
     if (c[0] === '__other__' && !val('churchOther')) return '다른 교회 이름을 적어 주세요.';
@@ -422,7 +403,7 @@ function check(k){
     if (t.some(x => x.startsWith('Dwave')) && !$('agreeDwave').checked) return 'Dwave 워십 일정 동의에 체크해 주세요.';
   }
   if (k === 'motive' && !val('motive')) return '지원 동기와 신앙 고백을 적어 주세요.';
-  if (k === 'confirm' && !$('privacy').checked) return '개인정보 수집·이용에 동의해 주세요.';
+  if (k === 'motive' && !$('privacy').checked) return '개인정보 수집·이용에 동의해 주세요.';
   return '';
 }
 
@@ -450,28 +431,58 @@ async function submit(){
     if (v === '__other__'){ p.append('entry.' + E.inst, '__other_option__'); p.append('entry.' + E.inst + '.other_option_response', val('instOther')); }
     else add('inst', v);
   });
-  ['name','phone','email','addr','job','denom','regYear','office','serving','school','years','career','gear','v1','v2','motive'].forEach(k => add(k, val(k)));
+  ['name','phone','email','denom','years','career','extra','gear','v1','v2','motive'].forEach(k => add(k, val(k)));
+  if (picked('[data-single="major"]')[0] === '전공') add('school', val('school'));
   const b = val('birth');
   if (b){ const [y, m, d] = b.split('-'); p.append('entry.' + E.birth + '_year', y); p.append('entry.' + E.birth + '_month', +m); p.append('entry.' + E.birth + '_day', +d); }
   const c = picked('[data-single="church"]')[0];
   if (c === '__other__'){ p.append('entry.' + E.church, '__other_option__'); p.append('entry.' + E.church + '.other_option_response', val('churchOther')); }
   else add('church', c);
-  add('reg', picked('[data-single="reg"]')[0]); add('bapt', picked('[data-single="bapt"]')[0]); add('major', picked('[data-single="major"]')[0]);
+  add('bapt', picked('[data-single="bapt"]')[0]); add('major', picked('[data-single="major"]')[0]);
   if ($('agreeHiel') && $('agreeHiel').checked && teams().some(x => x.startsWith('히엘'))) add('agreeHiel', '히엘워십의 위 일정에 참여하는 것에 동의합니다.');
   if ($('agreeDwave') && $('agreeDwave').checked && teams().some(x => x.startsWith('Dwave'))) add('agreeDwave', 'Dwave 워십의 위 일정에 참여하는 것에 동의합니다.');
   add('privacy', '동의합니다.');
-  p.append('pageHistory', '0,1,2,3,4,5,6');
+  p.append('pageHistory', '0,1,2,3,4,5');
   await fetch(FORM, {method:'POST', mode:'no-cors', body:p});
 }
 
-$('startBtn').addEventListener('click', () => show(flow[0]));
+
+// ── 자동 저장: 중간에 나가도 이 기기에서 다시 열면 이어서 쓸 수 있어요
+const KEY = 'worship-apply:' + location.pathname;
+function save(){
+  try {
+    const d = {f:{}, p:[], step:cur};
+    document.querySelectorAll('input[id], textarea[id]').forEach(el => { d.f[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+    document.querySelectorAll('[aria-pressed="true"]').forEach(b => { const g = b.closest('[data-single],[data-multi]'); d.p.push((g ? (g.dataset.single || g.dataset.multi) : 'card') + '|' + (b.dataset.v || b.dataset.team)); });
+    localStorage.setItem(KEY, JSON.stringify(d));
+  } catch (e) {}
+}
+function clearSaved(){ try { localStorage.removeItem(KEY); } catch (e) {} }
+function restore(){
+  let d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!d) return null;
+  Object.entries(d.f || {}).forEach(([id, v]) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  (d.p || []).forEach(x => { const [g, v] = x.split('|');
+    const b = g === 'card' ? document.querySelector('.card[data-team="' + v + '"]') : document.querySelector('[data-single="' + g + '"] [data-v="' + v + '"], [data-multi="' + g + '"] [data-v="' + v + '"]');
+    if (b) b.setAttribute('aria-pressed', 'true'); });
+  if (picked('[data-single="church"]')[0] === '__other__') $('churchOtherWrap').classList.add('on');
+  if (picked('[data-single="major"]')[0] === '전공') $('schoolWrap').classList.add('on');
+  if (picked('[data-multi="inst"]').includes('__other__')) $('instOtherWrap').classList.add('on');
+  theme();
+  return flow.includes(d.step) ? d.step : null;
+}
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+const resumeAt = restore();
+if (resumeAt){ $('startBtn').textContent = '이어서 작성하기'; }
+$('startBtn').addEventListener('click', () => show(resumeAt || flow[0]));
 $('prevBtn').addEventListener('click', () => { const i = flow.indexOf(cur); show(i > 0 ? flow[i - 1] : 'intro'); });
 $('nextBtn').addEventListener('click', async () => {
   const m = check(cur); if (m){ $('err').textContent = m; return; }
   const i = flow.indexOf(cur);
   if (i < LAST - 1) return show(flow[i + 1]);
   const btn = $('nextBtn'); btn.disabled = true; btn.textContent = '보내는 중…';
-  try { await submit(); $('proNote').style.display = picked('[data-single="mode"]')[0] === '전문 연주자 (사역 서약)' ? '' : 'none'; show('done'); }
+  try { await submit(); clearSaved(); show('done'); }
   catch (e){ $('err').textContent = '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; btn.disabled = false; btn.textContent = '지원서 제출하기'; }
 });
 document.body.classList.add('dw');
