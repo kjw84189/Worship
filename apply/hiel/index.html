@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>히엘워십 찬양팀 지원</title>
+<meta name="theme-color" content="#0B1A33">
+<meta property="og:title" content="히엘워십 찬양팀 지원">
+<meta property="og:description" content="대원교회 히엘워십에서 주일예배와 교회 예배를 함께 세워갈 싱어와 연주자를 찾습니다.">
+<meta property="og:image" content="https://kjw84189.github.io/Worship/icon-512.png">
+<link rel="icon" type="image/png" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── 고칠 만한 값 ─────────────────────────────
+   색: --navy(Dwave 바탕) --teal(Dwave 포인트) --brown(히엘 바탕) --gold(히엘 포인트) */
+:root{
+  --navy:#12284A; --deep:#0B1A33; --teal:#4FC1C8; --tealText:#7FD6DC;
+  --brown:#3B3229; --gold:#DED296;
+  --ink:#EEF3F8; --muted:#B9C7D8; --line:rgba(238,243,248,.18);
+  --accent:var(--teal); --accentText:var(--tealText); --bg1:#1F4170; --bg2:#0B1A33;
+}
+body.t-hiel{ --accent:#C9B97A; --accentText:var(--gold); --bg1:#4A3E33; --bg2:#231D17; --muted:#D6CBB8; --line:rgba(222,210,150,.22)}
+body.t-both{ --accent:var(--teal); --accentText:var(--tealText); --bg1:#2A3550; --bg2:#141821}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:18px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%) fixed;word-break:keep-all;
+  transition:background .8s ease}
+a{color:var(--accentText)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accentText);outline-offset:3px}
+
+/* 물결 배경 */
+.waves{position:fixed;left:0;right:0;bottom:-6px;height:clamp(120px,22vh,220px);pointer-events:none;opacity:.85;z-index:0;transition:opacity .8s}
+body.form .waves{opacity:.28}
+.waves svg{position:absolute;left:0;bottom:0;width:200%;height:100%}
+.w1{animation:drift 18s linear infinite}
+.w2{animation:drift 26s linear infinite reverse;opacity:.6}
+.w3{animation:drift 34s linear infinite;opacity:.35}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.w1,.w2,.w3{animation:none}.screen{transition:none!important}}
+
+/* 화면 */
+.app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;padding:14px 20px 12px;background:rgba(11,26,51,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none}
+body.t-hiel .top{background:rgba(35,29,23,.85)}
+.top.on{display:block}
+.top .row{max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted)}
+.bar{max-width:620px;margin:10px auto 0;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+main{flex:1;display:flex;justify-content:center;padding:0 20px}
+.screen{width:min(620px,100%);display:none;padding:28px 0 150px;opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.screen.on{display:block}
+.screen.show{opacity:1;transform:none}
+
+/* 인트로 */
+.intro{min-height:100svh;display:none;flex-direction:column;justify-content:center;text-align:center;padding:40px 0 24vh}
+.intro.on{display:flex}
+.marks{display:flex;align-items:center;justify-content:center;gap:34px;margin-bottom:38px}
+.marks img{width:118px;height:auto}
+.marks .sep{width:1px;height:70px;background:var(--line)}
+.kicker{font-size:17px;letter-spacing:.42em;padding-left:.42em;color:var(--accentText);margin:0 0 18px}
+.intro h1{font-size:clamp(34px,8.6vw,54px);line-height:1.25;font-weight:300;margin:0 0 22px}
+.intro h1 b{font-weight:700}
+.intro .lead{color:var(--muted);font-size:18px;margin:0 auto 36px;max-width:30em}
+.verse{font-size:16px;color:var(--muted);margin:0 0 40px;line-height:1.8}
+.verse small{display:block;margin-top:6px;letter-spacing:.12em;color:var(--accentText)}
+.cue{margin-top:26px;font-size:14px;color:var(--muted);letter-spacing:.2em}
+.cue span{display:block;margin:8px auto 0;width:1px;height:34px;background:linear-gradient(var(--muted),transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
+
+/* 공통 글자 */
+.step{font-size:15px;letter-spacing:.2em;color:var(--accentText);margin:12px 0 10px}
+h2{font-size:clamp(28px,6.6vw,38px);line-height:1.3;font-weight:300;margin:0 0 12px}
+h2 b{font-weight:700}
+.sub{color:var(--muted);margin:0 0 28px}
+.q{margin:28px 0 12px;font-weight:500;font-size:18px}
+.q em{font-style:normal;color:var(--accentText);font-size:14px;margin-left:6px}
+.hint{font-size:15px;color:var(--muted);margin:-6px 0 12px}
+
+/* 팀 카드 */
+.cards{display:grid;gap:16px}
+.card{position:relative;text-align:left;border:1.5px solid var(--line);border-radius:22px;padding:24px 22px 22px;color:var(--ink);cursor:pointer;min-height:168px;overflow:hidden;transition:border-color .3s,transform .3s}
+.card.hiel{background:linear-gradient(160deg,#4A3E33,#2A221B)}
+.card.dwave{background:linear-gradient(160deg,#1F4170,#0E2140)}
+.card:hover{transform:translateY(-2px)}
+.card[aria-pressed="true"]{border-color:var(--gold)}
+.card.dwave[aria-pressed="true"]{border-color:var(--teal)}
+.card .logo{height:46px;display:block;margin-bottom:16px}
+.card strong{display:block;font-size:24px;font-weight:700}
+.card span{display:block;color:#D6CBB8;font-size:16px}
+.card.dwave span{color:#B9C7D8}
+.card .chk{position:absolute;top:20px;right:20px;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center}
+.card[aria-pressed="true"] .chk{background:var(--gold);border-color:var(--gold)}
+.card.dwave[aria-pressed="true"] .chk{background:var(--teal);border-color:var(--teal)}
+.card .chk svg{opacity:0}
+.card[aria-pressed="true"] .chk svg{opacity:1}
+
+/* 선택 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:50px;padding:10px 22px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font-size:17px;transition:background .2s,border-color .2s}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0B1A33;font-weight:700}
+body.t-hiel .chip[aria-pressed="true"]{color:#231D17}
+
+/* 입력 */
+label.f{display:block;margin:20px 0 0}
+label.f > span{display:block;font-size:16px;color:var(--muted);margin-bottom:8px}
+label.f > span em{font-style:normal;color:var(--accentText);margin-left:4px}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea{width:100%;min-height:54px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:17px}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+input::placeholder,textarea::placeholder{color:rgba(238,243,248,.45)}
+input:focus,textarea:focus{border-color:var(--accent);outline:none;background:rgba(255,255,255,.09)}
+input[type=date]{color-scheme:dark}
+.other{margin-top:12px;display:none}
+.other.on{display:block}
+
+/* 일정 동의 */
+.sched{border:1.5px solid var(--line);border-radius:20px;padding:20px 22px;margin:0 0 16px;background:rgba(255,255,255,.04)}
+.sched h3{margin:0 0 10px;font-size:20px}
+.sched ul{margin:0 0 16px;padding-left:20px;color:var(--muted)}
+.agree{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:12px 0 2px;font-weight:500}
+.agree input{width:24px;height:24px;margin:3px 0 0;accent-color:var(--accent);flex:none}
+
+/* 확인 */
+.review{border-top:1px solid var(--line);margin-top:20px}
+.review div{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.review dt,.review b{color:var(--muted);font-weight:400}
+
+/* 아래 버튼 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(11,26,51,.92) 55%,rgba(11,26,51,0));display:none}
+body.t-hiel .nav{background:linear-gradient(0deg,rgba(35,29,23,.94) 55%,rgba(35,29,23,0))}
+.nav.on{display:block}
+.nav .in{max-width:620px;margin:0 auto;display:flex;gap:12px}
+.btn{min-height:56px;border-radius:16px;border:0;padding:0 22px;font-size:18px;font-weight:700;cursor:pointer}
+.btn.main{flex:1;background:var(--accent);color:#0B1A33}
+body.t-hiel .btn.main{color:#231D17}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.start{display:inline-block;min-width:240px;background:var(--accent);color:#0B1A33}
+.btn:disabled{opacity:.5;cursor:default}
+.err{min-height:24px;color:#FFB4A8;font-size:15px;margin:14px 0 0}
+
+/* 완료 */
+.done{text-align:center;padding-top:12vh}
+.done .ring{width:84px;height:84px;border-radius:50%;margin:0 auto 26px;border:2px solid var(--accent);display:grid;place-items:center}
+.contact{margin-top:30px;color:var(--muted);font-size:16px}
+.contact a{display:inline-block;margin:6px 8px;min-height:48px;line-height:48px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink)}
+
+/* 히엘워십 인트로 */
+.hielintro{padding:0 0 40px;justify-content:flex-start}
+.hielintro .hero{display:block;width:calc(100% + 40px);margin:0 -20px;height:min(62svh,560px);object-fit:cover;object-position:60% 30%;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.hielintro .introbody{margin-top:-8px;position:relative}
+body.t-hiel .waves{display:none}
+body.t-hiel .btn.start{color:#231D17}
+</style>
+</head>
+<body>
+<div class="waves" aria-hidden="true">
+  <svg class="w1" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,150 C200,70 400,70 600,150 S1000,230 1200,150 S1600,70 1800,150 S2200,230 2400,150" fill="none" stroke="var(--accent)" stroke-width="3"/></svg>
+  <svg class="w2" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,190 C200,120 400,120 600,190 S1000,260 1200,190 S1600,120 1800,190 S2200,260 2400,190" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg>
+  <svg class="w3" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,230 C200,170 400,170 600,230 S1000,290 1200,230 S1600,170 1800,230 S2200,290 2400,230 L2400,300 L0,300 Z" fill="var(--accent)"/></svg>
+</div>
+
+<div class="app">
+  <header class="top" id="top">
+    <div class="row"><span id="stepName">지원 팀</span><span id="stepNo">1 / 8</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </header>
+
+  <main>
+    <!-- 0. 인트로 -->
+    <section class="screen intro hielintro" data-step="0">
+      <img class="hero" src="../hiel-cover.jpg" alt="Hiel Worship 앨범 커버: 들어 올린 손">
+      <div class="introbody">
+      <p class="kicker">대원교회 · 히엘워십</p>
+      <h1>주일예배를 함께 세워갈<br><b>예배자를 찾습니다</b></h1>
+      <p class="lead">히엘워십은 주일 2부·3부 예배와<br>교회의 여러 예배를 섬기는 찬양팀입니다.</p>
+      <p class="verse">우리는 예수로 말미암아 항상 찬송의 제사를 하나님께 드리자<br>이는 그 이름을 증언하는 입술의 열매니라<small>히브리서 13:15</small></p>
+      <div><button class="btn start" id="startBtn">지원 시작하기</button></div>
+      <p class="cue">약 5분이면 마칠 수 있어요<span></span></p>
+      </div>
+    </section>
+
+    <!-- 1. 지원 방식 -->
+    <section class="screen" data-step="1" data-name="지원 방식">
+      <p class="step">STEP 1</p>
+      <h2>히엘워십에서<br><b>어떻게 섬기시겠어요?</b></h2>
+      <p class="sub">해당하는 방식을 골라 주세요.</p>
+      <div class="chips" data-single="mode">
+        <button class="chip" type="button" data-v="교회 봉사자 (자원)" aria-pressed="false">교회 봉사자 (자원)</button>
+        <button class="chip" type="button" data-v="전문 연주자 (사역 서약)" aria-pressed="false">전문 연주자 (사역 서약)</button>
+      </div>
+    </section>
+
+    <!-- 2. 파트 -->
+    <section class="screen" data-step="2" data-name="파트">
+      <p class="step">STEP 2</p>
+      <h2>어떤 자리에서<br><b>섬기시겠어요?</b></h2>
+      <p class="sub">싱어나 연주 중 하나 이상 골라 주세요.</p>
+      <p class="q">싱어</p>
+      <div class="chips" data-multi="singer">
+        <button class="chip" type="button" data-v="소프라노" aria-pressed="false">소프라노</button>
+        <button class="chip" type="button" data-v="알토" aria-pressed="false">알토</button>
+        <button class="chip" type="button" data-v="테너" aria-pressed="false">테너</button>
+        <button class="chip" type="button" data-v="베이스" aria-pressed="false">베이스</button>
+      </div>
+      <p class="q">연주</p>
+      <div class="chips" data-multi="inst">
+        <button class="chip" type="button" data-v="건반 1st" aria-pressed="false">건반 1st</button>
+        <button class="chip" type="button" data-v="건반 2nd" aria-pressed="false">건반 2nd</button>
+        <button class="chip" type="button" data-v="일렉기타" aria-pressed="false">일렉기타</button>
+        <button class="chip" type="button" data-v="베이스기타" aria-pressed="false">베이스기타</button>
+        <button class="chip" type="button" data-v="드럼" aria-pressed="false">드럼</button>
+        <button class="chip" type="button" data-v="색소폰" aria-pressed="false">색소폰</button>
+        <button class="chip" type="button" data-v="__other__" aria-pressed="false">그 밖의 악기</button>
+      </div>
+      <div class="other" id="instOtherWrap"><input type="text" id="instOther" placeholder="악기 이름을 적어 주세요" aria-label="그 밖의 악기"></div>
+    </section>
+
+    <!-- 3. 인적 사항 -->
+    <section class="screen" data-step="3" data-name="인적 사항">
+      <p class="step">STEP 3</p>
+      <h2>지원하시는 분을<br><b>소개해 주세요</b></h2>
+      <label class="f"><span>성명<em>필수</em></span><input type="text" id="name" autocomplete="name"></label>
+      <label class="f"><span>생년월일</span><input type="date" id="birth"></label>
+      <label class="f"><span>연락처<em>필수</em></span><input type="tel" id="phone" placeholder="010-1234-5678" autocomplete="tel"></label>
+      <label class="f"><span>이메일<em>필수</em></span><input type="email" id="email" autocomplete="email"></label>
+      <label class="f"><span>주소</span><input type="text" id="addr" autocomplete="street-address"></label>
+      <label class="f"><span>직업 / 학교</span><input type="text" id="job"></label>
+    </section>
+
+    <!-- 4. 신앙 -->
+    <section class="screen" data-step="4" data-name="신앙과 교회 생활">
+      <p class="step">STEP 4</p>
+      <h2>신앙과<br><b>교회 생활</b></h2>
+      <p class="q">출석 교회 <em>필수</em></p>
+      <div class="chips" data-single="church">
+        <button class="chip" type="button" data-v="대원교회" aria-pressed="false">대원교회</button>
+        <button class="chip" type="button" data-v="__other__" aria-pressed="false">다른 교회</button>
+      </div>
+      <div class="other" id="churchOtherWrap"><input type="text" id="churchOther" placeholder="교회 이름을 적어 주세요" aria-label="다른 교회 이름"></div>
+      <label class="f"><span>소속 교단</span><input type="text" id="denom" placeholder="예: 기독교대한감리회"></label>
+      <p class="hint" style="margin-top:8px">한국 교회에서 이단으로 규정되지 않은 정통 교단이면 교단과 교파에 관계없이 지원하실 수 있습니다.</p>
+      <p class="q">대원교회 등록</p>
+      <div class="chips" data-single="reg">
+        <button class="chip" type="button" data-v="등록" aria-pressed="false">등록</button>
+        <button class="chip" type="button" data-v="미등록" aria-pressed="false">미등록</button>
+      </div>
+      <label class="f"><span>대원교회 등록 연도</span><input type="text" id="regYear" inputmode="numeric" placeholder="예: 2015"></label>
+      <p class="q">세례</p>
+      <div class="chips" data-single="bapt">
+        <button class="chip" type="button" data-v="세례" aria-pressed="false">세례</button>
+        <button class="chip" type="button" data-v="입교" aria-pressed="false">입교</button>
+        <button class="chip" type="button" data-v="학습" aria-pressed="false">학습</button>
+        <button class="chip" type="button" data-v="아직 받지 않음" aria-pressed="false">아직 받지 않음</button>
+      </div>
+      <label class="f"><span>직분 · 교구·속회</span><input type="text" id="office"></label>
+      <label class="f"><span>현재 봉사하는 곳</span><textarea id="serving" style="min-height:96px"></textarea></label>
+    </section>
+
+    <!-- 5. 음악 경력 -->
+    <section class="screen" data-step="5" data-name="음악 경력">
+      <p class="step">STEP 5</p>
+      <h2>음악으로 걸어온<br><b>길을 들려주세요</b></h2>
+      <p class="q">전공 <em>필수</em></p>
+      <div class="chips" data-single="major">
+        <button class="chip" type="button" data-v="전공" aria-pressed="false">전공</button>
+        <button class="chip" type="button" data-v="비전공" aria-pressed="false">비전공</button>
+      </div>
+      <label class="f"><span>학교 · 전공</span><input type="text" id="school"></label>
+      <label class="f"><span>악기·노래 경력 (년)</span><input type="text" id="years" inputmode="numeric"></label>
+      <label class="f"><span>찬양팀·연주 사역 경력</span><textarea id="career" placeholder="교회·팀 이름, 기간, 맡은 파트"></textarea></label>
+      <p class="q">볼 수 있는 악보</p>
+      <div class="chips" data-multi="score">
+        <button class="chip" type="button" data-v="코드 악보" aria-pressed="false">코드 악보</button>
+        <button class="chip" type="button" data-v="오선보" aria-pressed="false">오선보</button>
+      </div>
+      <label class="f"><span>갖고 있는 장비</span><input type="text" id="gear" placeholder="악기, 이펙트, 인이어 등"></label>
+      <label class="f"><span>영상 링크 1 · 빠른 곡</span><input type="text" id="v1" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
+      <label class="f"><span>영상 링크 2 · 느린 곡</span><input type="text" id="v2" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
+      <p class="hint" style="margin-top:10px">전문 연주자로 지원하시는 분은 영상 2개를 꼭 보내 주세요.</p>
+    </section>
+
+    <!-- 6. 일정 동의 -->
+    <section class="screen" data-step="6" data-name="사역 일정">
+      <p class="step">STEP 6</p>
+      <h2>함께할 일정을<br><b>확인해 주세요</b></h2>
+      <p class="sub">함께하실 일정입니다.</p>
+      <div class="sched" id="schedHiel">
+        <h3>히엘워십</h3>
+        <ul>
+          <li>주일 오전 8시 30분 연습, 2부 9:20–10:40, 3부 11:20–13:00</li>
+          <li>정기 연습 월 2회 (날짜·시간은 조정하여 알림)</li>
+          <li>예배자 모임 월 1회</li>
+          <li>특별새벽기도회, 초하루 기도회, 산상성회, 절기 예배</li>
+        </ul>
+        <label class="agree"><input type="checkbox" id="agreeHiel"> 히엘워십의 위 일정에 참여하는 것에 동의합니다.</label>
+      </div>
+    </section>
+
+    <!-- 7. 지원 동기 -->
+    <section class="screen" data-step="7" data-name="지원 동기">
+      <p class="step">STEP 7</p>
+      <h2>찬양으로 만난<br><b>하나님을 나눠 주세요</b></h2>
+      <p class="sub">찬양팀으로 섬기고 싶은 이유와 신앙 고백을 자유롭게 적어 주세요.</p>
+      <label class="f"><span>지원 동기와 신앙 고백<em>필수</em></span><textarea id="motive" style="min-height:220px"></textarea></label>
+    </section>
+
+    <!-- 8. 확인·동의 -->
+    <section class="screen" data-step="8" data-name="확인">
+      <p class="step">STEP 8</p>
+      <h2>마지막으로<br><b>확인해 주세요</b></h2>
+      <dl class="review" id="review"></dl>
+      <div class="sched" style="margin-top:26px">
+        <h3>개인정보 수집·이용 동의</h3>
+        <p style="margin:0;color:var(--muted);font-size:16px">대원교회는 이 지원서의 개인정보를 찬양팀 선발과 사역 연락에만 사용하고, 선발되지 않으면 바로 폐기합니다.</p>
+        <label class="agree"><input type="checkbox" id="privacy"> 동의합니다.</label>
+      </div>
+    </section>
+
+    <!-- 완료 -->
+    <section class="screen done" data-step="9">
+      <div class="ring" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="var(--accentText)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <h2>지원서가<br><b>접수되었습니다</b></h2>
+      <p class="sub">귀한 마음으로 지원해 주셔서 감사합니다.<br>보내 주신 내용을 확인한 뒤 연락드리겠습니다.</p>
+      <p class="sub" id="proNote" style="display:none">전문 연주자로 지원하신 분은 이력서를<br><a href="mailto:kjw84189@gmail.com">kjw84189@gmail.com</a>으로 보내 주세요.</p>
+      <div class="contact">문의 · 예배부 곽지웅 목사<br>
+        <a href="tel:010-9141-9400">전화 걸기</a><a href="mailto:kjw84189@gmail.com">이메일 보내기</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="nav" id="nav" aria-label="단계 이동">
+  <div class="in">
+    <button class="btn ghost" id="prevBtn" type="button">이전</button>
+    <button class="btn main" id="nextBtn" type="button">다음</button>
+  </div>
+  <p class="err" id="err" role="alert" style="max-width:620px;margin:10px auto 0;text-align:center"></p>
+</nav>
+
+<script>
+// ── 구글 설문지 연결 (응답은 구글 시트에 저장됩니다)
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdsLNXM2l1ajJVPbyWdGmDmXwN0_YoyHaqjcniEESkAlklT1w/formResponse';
+const E = {team:60175973, mode:1821581794, singer:968821920, inst:1808062425, name:1075463922, birth:1162424828,
+  phone:1915699036, email:446202106, addr:1600059763, job:1650533005, church:970048181, denom:727488578,
+  reg:1438518138, regYear:1138738141, bapt:2078055791, office:14809419, serving:1216181853, major:1770216113,
+  school:457673042, years:990685733, career:935317672, score:698773206, gear:2127539812, v1:922354493, v2:1984647757,
+  agreeHiel:934587765, agreeDwave:1144660605, motive:1579086081, privacy:167377270};
+const LAST = 8;
+let cur = 0;
+const $ = id => document.getElementById(id);
+const screens = [...document.querySelectorAll('.screen')];
+const val = id => ($(id).value || '').trim();
+const picked = sel => [...document.querySelectorAll(sel + ' [aria-pressed="true"]')].map(b => b.dataset.v || b.dataset.team);
+
+function teams(){ return ['히엘워십 (주일 2부·3부와 교회 예배 전반)']; }
+function theme(){
+  const t = teams(), h = t.some(x => x.startsWith('히엘')), d = t.some(x => x.startsWith('Dwave'));
+  document.body.classList.remove('t-both','t-hiel'); if (h && d) document.body.classList.add('t-both'); else if (h) document.body.classList.add('t-hiel');
+}
+
+function show(n){
+  screens.forEach(s => { s.classList.remove('on','show'); });
+  const s = screens.find(x => +x.dataset.step === n);
+  s.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('show')));
+  cur = n; $('err').textContent = '';
+  const inForm = n >= 1 && n <= LAST;
+  $('top').classList.toggle('on', inForm); $('nav').classList.toggle('on', inForm); document.body.classList.toggle('form', n >= 1);
+  if (inForm){
+    $('stepName').textContent = s.dataset.name; $('stepNo').textContent = n + ' / ' + LAST;
+    $('barFill').style.width = (n / LAST * 100) + '%';
+    $('nextBtn').textContent = n === LAST ? '지원서 제출하기' : '다음';
+  }
+  if (n === 6){
+    const t = teams();
+    
+  }
+  if (n === LAST) buildReview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// 칩·카드 선택
+document.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => {
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); theme();
+}));
+document.querySelectorAll('[data-single]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  g.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (g.dataset.single === 'church') $('churchOtherWrap').classList.toggle('on', b.dataset.v === '__other__');
+}));
+document.querySelectorAll('[data-multi]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  if (g.dataset.multi === 'inst') $('instOtherWrap').classList.toggle('on', picked('[data-multi="inst"]').includes('__other__'));
+}));
+
+function check(n){
+  if (n === 1){
+    if (!picked('[data-single="mode"]').length) return '지원 방식을 골라 주세요.';
+  }
+  if (n === 2 && !picked('[data-multi="singer"]').length && !picked('[data-multi="inst"]').length) return '싱어나 연주 파트를 하나 이상 골라 주세요.';
+  if (n === 3){
+    if (!val('name')) return '성명을 적어 주세요.';
+    if (!val('phone')) return '연락처를 적어 주세요.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email'))) return '이메일 주소를 확인해 주세요.';
+  }
+  if (n === 4){
+    const c = picked('[data-single="church"]');
+    if (!c.length) return '출석 교회를 골라 주세요.';
+    if (c[0] === '__other__' && !val('churchOther')) return '다른 교회 이름을 적어 주세요.';
+  }
+  if (n === 5 && !picked('[data-single="major"]').length) return '전공 여부를 골라 주세요.';
+  if (n === 6){
+    const t = teams();
+    if (t.some(x => x.startsWith('히엘')) && !$('agreeHiel').checked) return '히엘워십 일정 동의에 체크해 주세요.';
+    if (t.some(x => x.startsWith('Dwave')) && !$('agreeDwave').checked) return 'Dwave 워십 일정 동의에 체크해 주세요.';
+  }
+  if (n === 7 && !val('motive')) return '지원 동기와 신앙 고백을 적어 주세요.';
+  if (n === 8 && !$('privacy').checked) return '개인정보 수집·이용에 동의해 주세요.';
+  return '';
+}
+
+function partsText(){
+  const inst = picked('[data-multi="inst"]').map(v => v === '__other__' ? (val('instOther') || '그 밖의 악기') : v);
+  return [...picked('[data-multi="singer"]').map(v => '싱어 ' + v), ...inst].join(', ');
+}
+function buildReview(){
+  const c = picked('[data-single="church"]')[0];
+  const rows = [['지원 방식', picked('[data-single="mode"]')[0] || ''],
+    ['파트', partsText()], ['성명', val('name')], ['연락처', val('phone')], ['이메일', val('email')],
+    ['출석 교회', c === '__other__' ? val('churchOther') : (c || '')]];
+  $('review').innerHTML = '';
+  rows.forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('dt'); const b = document.createElement('dd');
+    a.textContent = k; b.textContent = v || '—'; b.style.margin = '0'; d.append(a, b); $('review').append(d); });
+}
+
+async function submit(){
+  const p = new URLSearchParams();
+  const add = (k, v) => { if (v) p.append('entry.' + E[k], v); };
+  teams().forEach(t => add('team', t));
+  add('mode', picked('[data-single="mode"]')[0]);
+  picked('[data-multi="singer"]').forEach(v => add('singer', v));
+  picked('[data-multi="inst"]').forEach(v => {
+    if (v === '__other__'){ p.append('entry.' + E.inst, '__other_option__'); p.append('entry.' + E.inst + '.other_option_response', val('instOther')); }
+    else add('inst', v);
+  });
+  ['name','phone','email','addr','job','denom','regYear','office','serving','school','years','career','gear','v1','v2','motive'].forEach(k => add(k, val(k)));
+  const b = val('birth');
+  if (b){ const [y, m, d] = b.split('-'); p.append('entry.' + E.birth + '_year', y); p.append('entry.' + E.birth + '_month', +m); p.append('entry.' + E.birth + '_day', +d); }
+  const c = picked('[data-single="church"]')[0];
+  if (c === '__other__'){ p.append('entry.' + E.church, '__other_option__'); p.append('entry.' + E.church + '.other_option_response', val('churchOther')); }
+  else add('church', c);
+  add('reg', picked('[data-single="reg"]')[0]); add('bapt', picked('[data-single="bapt"]')[0]); add('major', picked('[data-single="major"]')[0]);
+  picked('[data-multi="score"]').forEach(v => add('score', v));
+  if ($('agreeHiel') && $('agreeHiel').checked && teams().some(x => x.startsWith('히엘'))) add('agreeHiel', '히엘워십의 위 일정에 참여하는 것에 동의합니다.');
+  if ($('agreeDwave') && $('agreeDwave').checked && teams().some(x => x.startsWith('Dwave'))) add('agreeDwave', 'Dwave 워십의 위 일정에 참여하는 것에 동의합니다.');
+  add('privacy', '동의합니다.');
+  p.append('pageHistory', '0,1,2,3,4,5,6');
+  await fetch(FORM, {method:'POST', mode:'no-cors', body:p});
+}
+
+$('startBtn').addEventListener('click', () => show(1));
+$('prevBtn').addEventListener('click', () => show(cur > 1 ? cur - 1 : 0));
+$('nextBtn').addEventListener('click', async () => {
+  const m = check(cur); if (m){ $('err').textContent = m; return; }
+  if (cur < LAST) return show(cur + 1);
+  const btn = $('nextBtn'); btn.disabled = true; btn.textContent = '보내는 중…';
+  try { await submit(); $('proNote').style.display = picked('[data-single="mode"]')[0] === '전문 연주자 (사역 서약)' ? '' : 'none'; show(9); }
+  catch (e){ $('err').textContent = '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; btn.disabled = false; btn.textContent = '지원서 제출하기'; }
+});
+document.body.classList.add('t-hiel');
+show(0);
+</script>
+</body>
+</html>
