@@ -278,11 +278,6 @@ body.t-hiel .btn.main{color:#231D17}
       <label class="f"><span>학교 · 전공</span><input type="text" id="school"></label>
       <label class="f"><span>악기·노래 경력 (년)</span><input type="text" id="years" inputmode="numeric"></label>
       <label class="f"><span>찬양팀·연주 사역 경력</span><textarea id="career" placeholder="교회·팀 이름, 기간, 맡은 파트"></textarea></label>
-      <p class="q">볼 수 있는 악보</p>
-      <div class="chips" data-multi="score">
-        <button class="chip" type="button" data-v="코드 악보" aria-pressed="false">코드 악보</button>
-        <button class="chip" type="button" data-v="오선보" aria-pressed="false">오선보</button>
-      </div>
       <label class="f"><span>갖고 있는 장비</span><input type="text" id="gear" placeholder="악기, 이펙트, 인이어 등"></label>
       <label class="f"><span>영상 링크 1 · 빠른 곡</span><input type="text" id="v1" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
       <label class="f"><span>영상 링크 2 · 느린 곡</span><input type="text" id="v2" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
@@ -353,7 +348,7 @@ const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdsLNXM2l1ajJVPbyWdGmDmXw
 const E = {team:60175973, mode:1821581794, singer:968821920, inst:1808062425, name:1075463922, birth:1162424828,
   phone:1915699036, email:446202106, addr:1600059763, job:1650533005, church:970048181, denom:727488578,
   reg:1438518138, regYear:1138738141, bapt:2078055791, office:14809419, serving:1216181853, major:1770216113,
-  school:457673042, years:990685733, career:935317672, score:698773206, gear:2127539812, v1:922354493, v2:1984647757,
+  school:457673042, years:990685733, career:935317672, gear:2127539812, v1:922354493, v2:1984647757,
   agreeHiel:934587765, agreeDwave:1144660605, motive:1579086081, privacy:167377270};
 const flow = [...document.querySelectorAll('.screen[data-key]')].map(x => x.dataset.key).filter(k => k !== 'intro' && k !== 'done');
 const LAST = flow.length;
@@ -462,7 +457,6 @@ async function submit(){
   if (c === '__other__'){ p.append('entry.' + E.church, '__other_option__'); p.append('entry.' + E.church + '.other_option_response', val('churchOther')); }
   else add('church', c);
   add('reg', picked('[data-single="reg"]')[0]); add('bapt', picked('[data-single="bapt"]')[0]); add('major', picked('[data-single="major"]')[0]);
-  picked('[data-multi="score"]').forEach(v => add('score', v));
   if ($('agreeHiel') && $('agreeHiel').checked && teams().some(x => x.startsWith('히엘'))) add('agreeHiel', '히엘워십의 위 일정에 참여하는 것에 동의합니다.');
   if ($('agreeDwave') && $('agreeDwave').checked && teams().some(x => x.startsWith('Dwave'))) add('agreeDwave', 'Dwave 워십의 위 일정에 참여하는 것에 동의합니다.');
   add('privacy', '동의합니다.');
