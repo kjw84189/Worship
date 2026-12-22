@@ -263,7 +263,6 @@ body.t-hiel .btn.start{color:#231D17}
       <label class="f"><span>악기·노래 경력 (년)</span><input type="text" id="years" inputmode="numeric"></label>
       <label class="f"><span>찬양팀·연주 사역 경력</span><textarea id="career" placeholder="기간 · 교회/단체 · 맡은 파트&#10;예) 2019–2024 OO교회 청년부 찬양팀 드럼"></textarea></label>
       <label class="f"><span>연주·세션 / 레슨·지도 / 수상 경력</span><textarea id="extra" placeholder="있으시면 자유롭게 적어 주세요.&#10;예) 2022 OO집회 세션, 2020–현재 OO학원 강사, 2018 OO콩쿠르 입상"></textarea></label>
-      <label class="f"><span>갖고 있는 장비</span><input type="text" id="gear" placeholder="악기, 이펙트, 인이어 등"></label>
       <label class="f"><span>영상 링크 1 · 빠른 곡</span><input type="text" id="v1" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
       <label class="f"><span>영상 링크 2 · 느린 곡</span><input type="text" id="v2" placeholder="유튜브, 구글 드라이브 링크" inputmode="url"></label>
       <p class="hint" style="margin-top:10px">전문 연주자로 지원하시는 분은 영상 2개를 꼭 보내 주세요.</p>
@@ -324,7 +323,7 @@ body.t-hiel .btn.start{color:#231D17}
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdsLNXM2l1ajJVPbyWdGmDmXwN0_YoyHaqjcniEESkAlklT1w/formResponse';
 const E = {team:60175973, mode:1821581794, singer:968821920, inst:1808062425, name:1075463922, birth:1162424828,
   phone:1915699036, email:446202106, church:970048181, denom:727488578, bapt:2078055791, major:1770216113,
-  school:457673042, years:990685733, career:935317672, extra:1828597325, gear:2127539812, v1:922354493, v2:1984647757,
+  school:457673042, years:990685733, career:935317672, extra:1828597325, v1:922354493, v2:1984647757,
   agreeHiel:934587765, agreeDwave:1144660605, motive:1579086081, privacy:167377270};
 const flow = [...document.querySelectorAll('.screen[data-key]')].map(x => x.dataset.key).filter(k => k !== 'intro' && k !== 'done');
 const LAST = flow.length;
@@ -429,7 +428,7 @@ async function submit(){
     if (v === '__other__'){ p.append('entry.' + E.inst, '__other_option__'); p.append('entry.' + E.inst + '.other_option_response', val('instOther')); }
     else add('inst', v);
   });
-  ['name','phone','email','denom','years','career','extra','gear','v1','v2','motive'].forEach(k => add(k, val(k)));
+  ['name','phone','email','denom','years','career','extra','v1','v2','motive'].forEach(k => add(k, val(k)));
   if (picked('[data-single="major"]')[0] === '전공') add('school', val('school'));
   const b = val('birth');
   if (b){ const [y, m, d] = b.split('-'); p.append('entry.' + E.birth + '_year', y); p.append('entry.' + E.birth + '_month', +m); p.append('entry.' + E.birth + '_day', +d); }
