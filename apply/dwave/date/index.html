@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dwave 워십 · 함께 드릴 예배 날짜</title>
+<meta name="theme-color" content="#0B1A33">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Dwave 워십 · 함께 드릴 예배 날짜">
+<meta property="og:description" content="대원교회 금요찬양집회 Dwave 워십과 함께 드릴 예배 날짜를 골라 주세요.">
+<meta property="og:image" content="https://kjw84189.github.io/Worship/icon-512.png">
+<link rel="icon" type="image/png" href="../../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── 고칠 만한 값 ─────────────────────────────
+   API      : 예약을 받는 구글 Apps Script 웹앱 주소 (연결 전에는 비워 둠)
+   DATES    : 함께 드릴 예배 날짜 (아래 script 안)
+   색       : --navy / --teal                                   */
+:root{
+  --deep:#0B1A33; --teal:#4FC1C8; --tealText:#7FD6DC;
+  --ink:#EEF3F8; --muted:#B9C7D8; --line:rgba(238,243,248,.18);
+}
+*{box-sizing:border-box}
+html{background:#0B1A33}
+html,body{margin:0;min-height:100%}
+body{font:18px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#1F4170 0%,#0B1A33 100%) fixed;word-break:keep-all}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--tealText);outline-offset:3px}
+
+.waves{position:fixed;left:0;right:0;bottom:-6px;height:clamp(110px,18vh,190px);pointer-events:none;opacity:.3;z-index:0}
+.waves svg{position:absolute;left:0;bottom:0;width:200%;height:100%}
+.w1{animation:drift 18s linear infinite}.w2{animation:drift 26s linear infinite reverse;opacity:.6}.w3{animation:drift 34s linear infinite;opacity:.35}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.w1,.w2,.w3{animation:none}}
+
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:48px 20px 160px}
+.mark{display:block;margin:0 0 22px}
+.kicker{font-size:16px;letter-spacing:.32em;color:var(--tealText);margin:0 0 10px}
+h1{font-size:clamp(30px,7.4vw,42px);line-height:1.3;font-weight:300;margin:0 0 16px}
+h1 b{font-weight:700}
+.lead{color:var(--muted);margin:0 0 26px}
+.info{border:1.5px solid var(--line);border-radius:20px;padding:18px 22px;background:rgba(255,255,255,.04);margin:0 0 34px}
+.info div{display:grid;grid-template-columns:3.6em 1fr;gap:10px;padding:6px 0;font-size:17px}
+.info b{color:var(--tealText);font-weight:500}
+
+.q{margin:30px 0 14px;font-weight:500;font-size:19px}
+.q em{font-style:normal;color:var(--tealText);font-size:14px;margin-left:6px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.date{position:relative;text-align:left;min-height:132px;padding:18px 18px 16px;border-radius:20px;border:1.5px solid var(--line);
+  background:linear-gradient(160deg,rgba(31,65,112,.9),rgba(14,33,64,.9));color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s}
+.date:hover:not(:disabled){transform:translateY(-2px)}
+.date .m{display:block;font-size:15px;color:var(--muted)}
+.date .d{display:block;font-size:40px;font-weight:700;line-height:1.15}
+.date .w{display:block;font-size:15px;color:var(--muted)}
+.date .st{position:absolute;right:16px;bottom:14px;font-size:14px;color:var(--tealText)}
+.date[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal);background:linear-gradient(160deg,#25507F,#123060)}
+.date[aria-pressed="true"] .st{color:#fff}
+.date:disabled{cursor:default;opacity:.45;background:rgba(255,255,255,.03)}
+.date:disabled .st{color:var(--muted)}
+
+label.f{display:block;margin:18px 0 0}
+label.f > span{display:block;font-size:16px;color:var(--muted);margin-bottom:8px}
+label.f > span em{font-style:normal;color:var(--tealText);margin-left:4px}
+input{width:100%;min-height:54px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:17px}
+input::placeholder{color:rgba(238,243,248,.45)}
+input:focus{border-color:var(--teal);outline:none;background:rgba(255,255,255,.09)}
+.hint{font-size:15px;color:var(--muted);margin:-6px 0 4px}
+.navi{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;margin-top:10px;min-height:48px;padding:0 18px;border-radius:14px;background:#FEE500;color:#191919;text-decoration:none;font-size:16px;font-weight:700}
+.done .when small{font-size:16px;color:var(--muted)}
+.err{min-height:24px;color:#FFB4A8;font-size:15px;margin:16px 0 0}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(11,26,51,.94) 55%,rgba(11,26,51,0))}
+.nav .in{max-width:620px;margin:0 auto}
+.btn{width:100%;min-height:58px;border-radius:16px;border:0;font-size:18px;font-weight:700;cursor:pointer;background:var(--teal);color:#0B1A33}
+.btn:disabled{opacity:.5;cursor:default}
+
+.done{display:none;text-align:center;padding-top:10vh}
+.done .ring{width:84px;height:84px;border-radius:50%;margin:0 auto 26px;border:2px solid var(--teal);display:grid;place-items:center}
+.done h1{margin-bottom:18px}
+.done .when{display:inline-block;border:1.5px solid var(--line);border-radius:18px;padding:16px 26px;margin:8px 0 26px;font-size:19px;background:rgba(255,255,255,.05)}
+.done .when b{display:block;font-size:24px}
+.contact a{display:inline-block;margin:8px;min-height:50px;line-height:50px;padding:0 22px;border-radius:14px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink)}
+body.finished .pick,body.finished .nav{display:none}
+body.finished .done{display:block}
+</style>
+</head>
+<body>
+<div class="waves" aria-hidden="true">
+  <svg class="w1" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,150 C200,70 400,70 600,150 S1000,230 1200,150 S1600,70 1800,150 S2200,230 2400,150" fill="none" stroke="#4FC1C8" stroke-width="3"/></svg>
+  <svg class="w2" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,190 C200,120 400,120 600,190 S1000,260 1200,190 S1600,120 1800,190 S2200,260 2400,190" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg>
+  <svg class="w3" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0,230 C200,170 400,170 600,230 S1000,290 1200,230 S1600,170 1800,230 S2200,290 2400,230 L2400,300 L0,300 Z" fill="#4FC1C8"/></svg>
+</div>
+
+<main>
+  <section class="pick">
+    <svg class="mark" role="img" aria-label="Dwave Worship" width="96" height="58" viewBox="0 0 118 70">
+      <text x="10" y="44" font-family="Noto Sans KR,sans-serif" font-size="56" font-weight="300" fill="#FFFFFF">D</text>
+      <path d="M8,54 C24,45 40,45 54,54 S84,63 96,54" fill="none" stroke="#4FC1C8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M8,64 C24,57 40,57 54,64 S84,71 96,64" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <p class="kicker">금요찬양집회 · Dwave 워십</p>
+    <h1>함께 드릴<br><b>예배 날짜를 골라 주세요</b></h1>
+    <p class="lead">최종 결정에 앞서 금요찬양집회 예배를 한 번 함께 드리고자 합니다. 저녁 6시 30분 연습부터 예배를 마칠 때까지 팀원들과 함께 예배 전체를 섬겨 주시면 됩니다.</p>
+
+    <div class="info">
+      <div><b>시간</b><span>저녁 6시 30분 연습 · 8시 ~ 10시 예배</span></div>
+      <div><b>장소</b><span>대원교회<br>경기도 성남시 중원구 희망로&nbsp;365<br><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a></span></div>
+      <div><b>안내</b><span>날짜마다 한 분씩만 모십니다. 곡 목록과 악보는 날짜가 정해지면 미리 보내 드립니다.</span></div>
+    </div>
+
+    <p class="q">예배 날짜 <em>필수</em></p>
+    <div class="dates" id="dates" role="group" aria-label="예배 날짜"></div>
+
+    <p class="q">지원하신 분 <em>필수</em></p>
+    <label class="f"><span>성명<em>필수</em></span><input type="text" id="name" autocomplete="name"></label>
+    <label class="f"><span>연락처<em>필수</em></span><input type="tel" id="phone" placeholder="010-1234-5678" autocomplete="tel"></label>
+    <label class="f"><span>이메일</span><input type="email" id="email" autocomplete="email" placeholder="확인 메일을 받으실 주소"></label>
+
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="done" aria-live="polite">
+    <div class="ring" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#7FD6DC" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+    <h1>예배 날짜가<br><b>정해졌습니다</b></h1>
+    <div class="when"><b id="doneDate"></b>저녁 6시 30분 · 대원교회<br><small>경기도 성남시 중원구 희망로 365</small></div>
+    <p><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a></p>
+    <p class="lead">그날 부를 곡 목록과 악보를 미리 보내 드리겠습니다.<br>함께 예배드릴 날을 기다리겠습니다.</p>
+    <p class="contact">일정이 바뀌면 연락 주세요<br><a href="tel:01091419400">곽지웅 목사 · 010-9141-9400</a></p>
+  </section>
+</main>
+
+<div class="nav"><div class="in"><button class="btn" id="go" disabled>이 날짜로 정하기</button></div></div>
+
+<script>
+/* 예약 서버(구글 Apps Script 웹앱) 주소 — 연결 전에는 비워 둠 */
+const API = "";
+const DATES = [
+  {v:"2027-01-08", m:"2027년 1월", d:"8", w:"금요일"},
+  {v:"2027-01-15", m:"2027년 1월", d:"15", w:"금요일"},
+  {v:"2027-01-22", m:"2027년 1월", d:"22", w:"금요일"},
+  {v:"2027-01-29", m:"2027년 1월", d:"29", w:"금요일"},
+];
+const $ = id => document.getElementById(id);
+let pick = null, taken = [];
+
+function draw(){
+  $("dates").innerHTML = DATES.map(x => {
+    const full = taken.includes(x.v);
+    return `<button class="date" type="button" data-v="${x.v}" aria-pressed="${pick===x.v}" ${full?"disabled":""}>
+      <span class="m">${x.m}</span><span class="d">${x.d}일</span><span class="w">${x.w}</span>
+      <span class="st">${full?"마감":(pick===x.v?"선택됨":"가능")}</span></button>`;
+  }).join("");
+  $("dates").querySelectorAll(".date:not(:disabled)").forEach(b => b.onclick = () => { pick = b.dataset.v; draw(); check(); });
+}
+function check(){ $("go").disabled = !(pick && $("name").value.trim() && $("phone").value.replace(/\D/g,"").length >= 9); }
+["name","phone"].forEach(id => $(id).addEventListener("input", check));
+$("phone").addEventListener("blur", () => {
+  const n = $("phone").value.replace(/\D/g,"");
+  if (n.length === 11) $("phone").value = n.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
+});
+
+async function loadTaken(){
+  if (new URLSearchParams(location.search).has("demo")) { taken = ["2027-01-15"]; draw(); return; }
+  if (!API) return;
+  try { const r = await fetch(API + "?action=slots"); const j = await r.json(); taken = j.taken || []; draw(); } catch(e) {}
+}
+
+$("go").onclick = async () => {
+  $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "정하는 중…";
+  const body = {action:"book", date:pick, name:$("name").value.trim(), phone:$("phone").value.trim(), email:$("email").value.trim()};
+  try {
+    let res = {ok:true};
+    if (API) {
+      const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
+      res = await r.json();
+    }
+    if (!res.ok) {
+      if (res.taken) { taken = res.taken; pick = null; draw(); }
+      $("err").textContent = res.msg || "방금 다른 분이 그 날짜를 고르셨어요. 다른 날짜를 골라 주세요.";
+      $("go").textContent = "이 날짜로 정하기"; check(); return;
+    }
+    const x = DATES.find(d => d.v === pick);
+    $("doneDate").textContent = `${x.m} ${x.d}일 (금)`;
+    document.body.classList.add("finished"); scrollTo(0,0);
+  } catch(e) {
+    $("err").textContent = "연결이 잠시 원활하지 않아요. 다시 눌러 주시거나 010-9141-9400으로 연락 주세요.";
+    $("go").textContent = "이 날짜로 정하기"; check();
+  }
+};
+if (!API) { const n=document.createElement("div"); n.textContent="미리보기 화면입니다 · 아직 예약이 저장되지 않아요"; n.style.cssText="position:sticky;top:0;z-index:9;background:#FFE08A;color:#3A2E00;text-align:center;font-size:15px;padding:8px 12px;font-weight:500"; document.body.prepend(n); }
+draw(); loadTaken();
+</script>
+</body>
+</html>
