@@ -68,6 +68,10 @@ input::placeholder{color:rgba(238,243,248,.45)}
 input:focus{border-color:var(--teal);outline:none;background:rgba(255,255,255,.09)}
 .hint{font-size:15px;color:var(--muted);margin:-6px 0 4px}
 .navi{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;margin-top:10px;min-height:48px;padding:0 18px;border-radius:14px;background:#FEE500;color:#191919;text-decoration:none;font-size:16px;font-weight:700}
+.navis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.navis .navi{margin-top:0}
+.done .navis{justify-content:center}
+.navi.tmap{background:#1E5BFF;color:#fff}
 .done .when small{font-size:16px;color:var(--muted)}
 .err{min-height:24px;color:#FFB4A8;font-size:15px;margin:16px 0 0}
 
@@ -106,7 +110,7 @@ body.finished .done{display:block}
 
     <div class="info">
       <div><b>시간</b><span>저녁 6시 30분 연습 · 8시 ~ 10시 예배</span></div>
-      <div><b>장소</b><span>대원교회<br>경기도 성남시 중원구 희망로&nbsp;365<br><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a></span></div>
+      <div><b>장소</b><span>대원교회<br>경기도 성남시 중원구 희망로&nbsp;365<br><span class="navis"><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a><a class="navi tmap" href="tmap://search?name=%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>티맵 길찾기</a></span></span></div>
       <div><b>안내</b><span>날짜마다 한 분씩만 모십니다. 곡 목록과 악보는 날짜가 정해지면 미리 보내 드립니다.</span></div>
     </div>
 
@@ -125,7 +129,7 @@ body.finished .done{display:block}
     <div class="ring" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#7FD6DC" stroke-width="1.6" stroke-linecap="round"/></svg></div>
     <h1>예배 날짜가<br><b>정해졌습니다</b></h1>
     <div class="when"><b id="doneDate"></b>저녁 6시 30분 · 대원교회<br><small>경기도 성남시 중원구 희망로 365</small></div>
-    <p><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a></p>
+    <p><span class="navis"><a class="navi" href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>카카오맵 길찾기</a><a class="navi tmap" href="tmap://search?name=%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%84%B1%EB%82%A8%EC%8B%9C%20%EC%A4%91%EC%9B%90%EA%B5%AC%20%ED%9D%AC%EB%A7%9D%EB%A1%9C%20365"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg>티맵 길찾기</a></span></p>
     <p class="lead">그날 부를 곡 목록과 악보를 미리 보내 드리겠습니다.<br>함께 예배드릴 날을 기다리겠습니다.</p>
     <p class="contact">일정이 바뀌면 연락 주세요<br><a href="tel:01091419400">곽지웅 목사 · 010-9141-9400</a></p>
   </section>
