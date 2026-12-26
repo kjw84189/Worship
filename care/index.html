@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="수정교구 돌봄">
 <meta name="theme-color" content="#0b5450">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
@@ -19,8 +21,11 @@ p{margin:6px 0;opacity:.9}
 a.go{display:inline-block;margin-top:18px;background:#fff;color:#0b5450;font-weight:700;text-decoration:none;border-radius:14px;padding:13px 26px;min-height:24px}
 .add{display:none;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin-top:18px;text-align:left;max-width:340px}
 .add b{color:#FFE7A8}
-body.adding .add{display:block}
-body.adding .wait{display:none}
+body.adding .add,body.ask .bell{display:block}
+body.adding .wait,body.ask .wait{display:none}
+.bell{display:none;max-width:340px}
+button.go{font-family:inherit;font-size:18px;font-weight:700;line-height:1.7;border:0;background:#fff;color:#0b5450;border-radius:14px;padding:13px 26px;margin-top:14px}
+body.ask a.go{background:none;color:#fff;border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -31,19 +36,58 @@ body.adding .wait{display:none}
 <div class="add">
 <p>이 화면에서 홈 화면에 추가하세요.</p>
 <p>크롬 주소창 오른쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → 추가</p>
+<p><b>웹 앱으로 열기</b>가 보이면 켜 두세요.</p>
 </div>
+<div class="bell"><p>날마다 오늘 연락드릴 분 수를 아이콘에 숫자로 보여 드립니다.</p><button class="go" id="on" type="button">숫자 알림 켜기</button></div>
 <a class="go" href="#" id="go">수정교구 돌봄 열기</a>
 </main>
 <script>
 // 실제 앱 주소 (앱을 고쳐도 이 주소는 바뀌지 않습니다)
 var APP = "https://script.google.com/macros/s/AKfycbyfhghJhl1gpKv7C4Ir4osap22Tt-5xfRCIHTEN5oZ7uh_Wf6RjLKBhJ2uckM5eH9fSjA/exec";
-document.getElementById('go').href = APP;
+// 돌봄 앱의 공개 열쇠 (비밀 열쇠는 구글 앱 안에만 있습니다)
+var KEY = "BDq5FgBASyeMTpqIJP-naAXhaEusfr0-F9I_jsDnOKL0IXtvdU26bWpI_83s5-YO_rA1s6Taw0ZV-1yCi9QKRHs";
+var home = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+var can = home && KEY && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+var $ = function (i) { return document.getElementById(i); };
+var url = APP;
+$('go').href = APP;
+
+// 열면 아이콘의 숫자를 지움
+function clean() {
+  if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.getNotifications) r.getNotifications().then(function (a) { a.forEach(function (n) { n.close(); }); }); }).catch(function () {});
+}
+function bytes(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }
+// 이 기기의 알림 주소를 돌봄 앱에 # 뒤로 건네줌 (서버 기록에 남지 않음)
+function sub() {
+  return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+    return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(KEY) }); });
+  }).then(function (s) {
+    var j = s.toJSON();
+    url = APP + '#push=' + btoa(JSON.stringify({ e: j.endpoint, p: j.keys.p256dh, a: j.keys.auth })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    $('go').href = url;
+  });
+}
+function go() { location.replace(url); }
+function soon(p) { var t = new Promise(function (ok) { setTimeout(ok, 5000); }); Promise.race([p, t]).then(go, go); }
+
+$('on').onclick = function () {
+  var b = this; b.disabled = true; b.textContent = '켜는 중입니다';
+  Notification.requestPermission().then(function (p) {
+    if (p !== 'granted') { go(); return; }
+    return sub().then(go);
+  }).catch(function (e) { b.disabled = false; b.textContent = '다시 켜기'; document.querySelector('.bell p').textContent = '알림을 켜지 못했습니다: ' + (e && e.message || e); });
+};
 if (/[?&]add\b/.test(location.search)) {
   // 홈 화면 추가용: 넘어가지 않고 머무름. 저장되는 주소에서는 ?add를 지움
   document.body.className = 'adding';
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 } else {
-  setTimeout(function () { location.replace(APP); }, 600);
+  clean();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) clean(); });
+  if (can && Notification.permission === 'default') document.body.className = 'ask';
+  else if (can && Notification.permission === 'granted') soon(sub());
+  else setTimeout(go, 600);
 }
 </script>
 </body>
